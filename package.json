@@ -1,0 +1,47 @@
+{
+  "name": "chads-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node scripts/run-sql.mjs supabase/migrations/001_phygital_schema.sql",
+    "db:migrate:002": "node scripts/run-sql.mjs supabase/migrations/002_brand_settings.sql",
+    "db:migrate:003": "node scripts/run-sql.mjs supabase/migrations/003_plans_and_profiles.sql",
+    "db:migrate:004": "node scripts/run-sql.mjs supabase/migrations/004_profile_polish.sql",
+    "db:migrate:005": "node scripts/run-sql.mjs supabase/migrations/005_solo_crm_enhancements.sql",
+    "db:migrate:006": "node scripts/run-sql.mjs supabase/migrations/006_chad_teams_b2b.sql",
+    "db:migrate:007": "node scripts/run-sql.mjs supabase/migrations/007_storefront_orders_fulfillment.sql",
+    "db:migrate:008": "node scripts/run-sql.mjs supabase/migrations/008_internal_admin_rbac.sql",
+    "db:migrate:009": "node scripts/run-sql.mjs supabase/migrations/009_profile_banner.sql",
+    "db:migrate:010": "node scripts/run-sql.mjs supabase/migrations/010_blog_geo.sql",
+    "db:seed": "node scripts/run-sql.mjs supabase/seed.sql",
+    "db:seed:demo": "node scripts/seed-demo-account.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.49.4",
+    "@types/qrcode": "^1.5.6",
+    "@vercel/functions": "^3.9.0",
+    "lucide-react": "^0.475.0",
+    "next": "^15.3.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^9.24.0",
+    "eslint-config-next": "^15.3.1",
+    "pg": "^8.23.1",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.3"
+  }
+}
