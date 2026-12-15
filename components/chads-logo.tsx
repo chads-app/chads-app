@@ -31,6 +31,7 @@ export function ChadsLogo({
         alt="Chads"
         width={210}
         height={210}
+        decoding="async"
         className={`${MARK_SIZE[size]} shrink-0 object-contain ${className}`}
       />
     );
@@ -43,6 +44,7 @@ export function ChadsLogo({
       alt="Chads"
       width={658}
       height={202}
+      decoding="async"
       className={`${LOCKUP_HEIGHT[size]} w-auto shrink-0 object-contain ${className}`}
     />
   );

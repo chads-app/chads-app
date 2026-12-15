@@ -1,8 +1,8 @@
-import { after } from "next/server";
 import { notFound } from "next/navigation";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { hasPlanFeature, normalizePlanTier } from "@/lib/plans/entitlements";
 import type {
+  DigitalProfileRow,
   ProfileBannerStyle,
   ProfileThemeStyle,
   SocialLinkItem,
@@ -10,27 +10,25 @@ import type {
 import { normalizeBookingConfig } from "@/lib/booking/calendar";
 import { PublicProfileClient, type PublicProfileData } from "./profile-client";
 
-export const dynamic = "force-dynamic";
+// ISR + Vercel Edge CDN caching (60s TTL, instant invalidation via revalidatePath on profile edit)
+export const revalidate = 60;
 
 interface PublicProfilePageProps {
   params: Promise<{ handle: string }>;
-  searchParams: Promise<{ src?: string; theme?: string }>;
 }
+
+type ProfileWithOrg = DigitalProfileRow & {
+  organizations?: { plan_tier?: string | null } | Array<{ plan_tier?: string | null }> | null;
+};
 
 export default async function PublicProfilePage({
   params,
-  searchParams,
 }: PublicProfilePageProps) {
-  const [{ handle: rawHandle }, query] = await Promise.all([
-    params,
-    searchParams,
-  ]);
+  const { handle: rawHandle } = await params;
   const handle = rawHandle.trim().toLowerCase();
   const idDomain = process.env.NEXT_PUBLIC_ID_DOMAIN ?? "id.chads.mx";
 
   if (handle === "demo") {
-    const demoTheme: ProfileThemeStyle =
-      query.theme === "dark" || query.theme === "brand" ? query.theme : "light";
     const demo: PublicProfileData = {
       isDemo: true,
       handle: "demo",
@@ -46,7 +44,7 @@ export default async function PublicProfilePage({
       websiteUrl: "https://app.chads.mx",
       websiteLabel: "Sitio web",
       accentColor: "#FF5500",
-      themeStyle: demoTheme,
+      themeStyle: "light",
       bannerStyle: "gradient",
       bannerImageUrl: null,
       socialLinks: [
@@ -61,38 +59,40 @@ export default async function PublicProfilePage({
         durationMin: 30,
         locationType: "google_meet",
       }),
-      source: query.src === "nfc" ? "nfc_card" : "digital_card",
+      source: "digital_card",
     };
     return <PublicProfileClient data={demo} />;
   }
 
   const supabase = getSupabaseAdmin();
-  const { data: profile } = await supabase
+  const { data: rawProfile } = await supabase
     .from("digital_profiles")
-    .select("*")
+    .select("*, organizations(plan_tier)")
     .eq("handle", handle)
     .eq("is_public", true)
     .maybeSingle();
+
+  const profile = rawProfile as ProfileWithOrg | null;
 
   if (!profile) {
     notFound();
   }
 
-  // Non-blocking profile view increment (zero latency added to visitor)
-  after(async () => {
-    await supabase.rpc("increment_profile_counter", {
-      p_handle: profile.handle,
-      p_metric: "views",
-    });
-  });
+  const joinedOrg = Array.isArray(profile.organizations)
+    ? profile.organizations[0]
+    : profile.organizations;
+  let rawPlanTier = joinedOrg?.plan_tier ?? null;
 
-  const { data: org } = await supabase
-    .from("organizations")
-    .select("plan_tier")
-    .eq("id", profile.org_id)
-    .single();
+  if (!rawPlanTier) {
+    const { data: org } = await supabase
+      .from("organizations")
+      .select("plan_tier")
+      .eq("id", profile.org_id)
+      .single();
+    rawPlanTier = org?.plan_tier ?? null;
+  }
 
-  const planTier = normalizePlanTier(org?.plan_tier);
+  const planTier = normalizePlanTier(rawPlanTier);
   const canCaptureLead =
     profile.lead_capture_enabled && hasPlanFeature(planTier, "miniCrm");
 
@@ -132,7 +132,7 @@ export default async function PublicProfilePage({
     canCaptureLead,
     bookingEnabled: Boolean(profile.booking_enabled),
     bookingConfig: normalizeBookingConfig(profile.booking_config),
-    source: query.src === "nfc" ? "nfc_card" : "digital_card",
+    source: "digital_card",
   };
 
   return <PublicProfileClient data={data} />;

@@ -1,7 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState, type FormEvent } from "react";
-import QRCode from "qrcode";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -23,14 +23,25 @@ import {
   X,
 } from "lucide-react";
 import { ChadsLogo } from "@/components/chads-logo";
-import { ProfileQrCard } from "@/components/profile-qr-card";
-import { ProfileBookingModal } from "@/components/profile-booking-modal";
 import type { ProfileBookingConfig } from "@/lib/booking/calendar";
 import type {
   ProfileBannerStyle,
   ProfileThemeStyle,
   SocialLinkItem,
 } from "@/lib/types/database";
+
+const ProfileQrCard = dynamic(
+  () => import("@/components/profile-qr-card").then((m) => m.ProfileQrCard),
+  { ssr: false }
+);
+
+const ProfileBookingModal = dynamic(
+  () =>
+    import("@/components/profile-booking-modal").then(
+      (m) => m.ProfileBookingModal
+    ),
+  { ssr: false }
+);
 
 export interface PublicProfileData {
   isDemo: boolean;
@@ -72,6 +83,11 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
   const [showAllChannels, setShowAllChannels] = useState(false);
   const [sharedToast, setSharedToast] = useState(false);
   const [desktopQrUrl, setDesktopQrUrl] = useState<string | null>(null);
+  const [leadSource, setLeadSource] = useState<"nfc_card" | "digital_card">(
+    data.source
+  );
+  const [demoThemeOverride, setDemoThemeOverride] =
+    useState<ProfileThemeStyle | null>(null);
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -91,17 +107,50 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
 
   const waDigits = (data.whatsapp ?? data.phone ?? "").replace(/\D/g, "");
   const accent = data.accentColor || "#FF5500";
-  const isDark = data.themeStyle === "dark";
-  const isBrand = data.themeStyle === "brand";
+  const effectiveTheme =
+    data.isDemo && demoThemeOverride ? demoThemeOverride : data.themeStyle;
+  const isDark = effectiveTheme === "dark";
+  const isBrand = effectiveTheme === "brand";
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("src") === "nfc") {
+      setLeadSource("nfc_card");
+    }
+    if (data.isDemo) {
+      const t = params.get("theme");
+      if (t === "dark" || t === "brand" || t === "light") {
+        setDemoThemeOverride(t);
+      }
+      return;
+    }
+
+    const viewEndpoint = `/api/profiles/${encodeURIComponent(data.handle)}/view`;
+    if (typeof navigator.sendBeacon === "function") {
+      navigator.sendBeacon(viewEndpoint);
+    } else {
+      fetch(viewEndpoint, { method: "POST", keepalive: true }).catch(() => {});
+    }
+  }, [data.handle, data.isDemo]);
+
+  useEffect(() => {
+    // Only load QR library and generate preview on desktop viewports
+    if (
+      typeof window === "undefined" ||
+      !window.matchMedia("(min-width: 1024px)").matches
+    ) {
+      return;
+    }
     let active = true;
-    QRCode.toDataURL(data.publicUrl, {
-      errorCorrectionLevel: "M",
-      width: 140,
-      margin: 1,
-      color: { dark: "#111111", light: "#FFFFFF" },
-    })
+    import("qrcode")
+      .then((mod) =>
+        mod.default.toDataURL(data.publicUrl, {
+          errorCorrectionLevel: "M",
+          width: 140,
+          margin: 1,
+          color: { dark: "#111111", light: "#FFFFFF" },
+        })
+      )
       .then((url) => {
         if (active) setDesktopQrUrl(url);
       })
@@ -189,7 +238,7 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
             email: email.trim() || undefined,
             company: company.trim() || undefined,
             notes: notes.trim() || undefined,
-            source: data.source,
+            source: leadSource,
           }),
         }
       );
@@ -820,7 +869,7 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
         </div>
       ) : null}
 
-      {data.bookingEnabled && data.bookingConfig ? (
+      {showBookingModal && data.bookingEnabled && data.bookingConfig ? (
         <ProfileBookingModal
           open={showBookingModal}
           onClose={() => setShowBookingModal(false)}

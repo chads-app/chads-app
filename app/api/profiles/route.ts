@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { metric } from "@vercel/functions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -197,6 +198,17 @@ export async function POST(request: NextRequest) {
       is_public: typeof body.is_public === "boolean" ? body.is_public : true,
     };
 
+    let previousHandle: string | null = null;
+    if (isValidUuid(body.id)) {
+      const { data: existing } = await supabase
+        .from("digital_profiles")
+        .select("handle")
+        .eq("id", body.id)
+        .eq("org_id", body.org_id)
+        .maybeSingle();
+      previousHandle = existing?.handle ?? null;
+    }
+
     const query = isValidUuid(body.id)
       ? supabase
           .from("digital_profiles")
@@ -232,6 +244,11 @@ export async function POST(request: NextRequest) {
         { error: "No se pudo guardar tu perfil digital." },
         { status: 500 }
       );
+    }
+
+    revalidatePath(`/u/${saved.handle}`);
+    if (previousHandle && previousHandle !== saved.handle) {
+      revalidatePath(`/u/${previousHandle}`);
     }
 
     metric("profile.saved", 1, { outcome: "success" });

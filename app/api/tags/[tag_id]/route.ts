@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { metric } from "@vercel/functions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -195,6 +196,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       );
     }
 
+    revalidateTag(`nfc-tag:${updated.tag_code}`);
     metric("tags.updated", 1, { outcome: "success" });
     return NextResponse.json({ ok: true, tag: updated });
   } catch (error) {
@@ -233,7 +235,12 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: "No autenticado." }, { status: 401 });
     }
 
-    const { error } = await supabase.from("nfc_tags").delete().eq("id", tagId);
+    const { data: deleted, error } = await supabase
+      .from("nfc_tags")
+      .delete()
+      .eq("id", tagId)
+      .select("tag_code")
+      .maybeSingle();
 
     if (error) {
       const isForbidden = error.code === "42501";
@@ -250,6 +257,9 @@ export async function DELETE(_request: NextRequest, context: RouteContext) {
       );
     }
 
+    if (deleted?.tag_code) {
+      revalidateTag(`nfc-tag:${deleted.tag_code}`);
+    }
     metric("tags.deleted", 1, { outcome: "success" });
     return NextResponse.json({ ok: true, deleted_id: tagId });
   } catch (error) {

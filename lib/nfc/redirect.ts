@@ -27,6 +27,23 @@ export function buildMerchantDestinationUrl(
     return url.toString();
   }
 
+  // Keep internal Chads digital profile links clean so every NFC tap hits the
+  // same Vercel Edge CDN cache key (chads_pid is already set as a first-party cookie).
+  const configuredIdDomain = (
+    process.env.NEXT_PUBLIC_ID_DOMAIN ?? "id.chads.mx"
+  ).toLowerCase();
+  const hostLower = url.hostname.toLowerCase();
+  const isInternalChadsProfile =
+    url.pathname.startsWith("/u/") &&
+    (hostLower === configuredIdDomain ||
+      hostLower === "id.chads.mx" ||
+      hostLower === "id-dev.chads.mx" ||
+      hostLower.endsWith(".chads.mx"));
+
+  if (isInternalChadsProfile) {
+    return url.toString();
+  }
+
   url.searchParams.set("utm_source", "chads_nfc");
   url.searchParams.set("utm_medium", "phygital_pos");
   url.searchParams.set("utm_campaign", params.storeId);

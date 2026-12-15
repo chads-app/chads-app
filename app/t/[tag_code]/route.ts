@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { unstable_cache } from "next/cache";
 import { after, NextRequest, NextResponse } from "next/server";
 import { metric } from "@vercel/functions";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
@@ -26,14 +27,74 @@ interface RouteContext {
   params: Promise<{ tag_code: string }>;
 }
 
+interface ResolvedTagPayload {
+  tag: {
+    id: string;
+    tag_code: string;
+    org_id: string;
+    store_id: string;
+    staff_name: string | null;
+    flow_mode: "direct_redirect" | "incentive_whatsapp" | "incentive_form";
+    destination_url: string;
+    whatsapp_number: string | null;
+    incentive_title: string | null;
+    incentive_code: string | null;
+    signing_secret: string | null;
+    last_counter: number | null;
+    is_active: boolean;
+  } | null;
+  teamCardCode: string | null;
+}
+
+async function fetchTagFromDb(tagCode: string): Promise<ResolvedTagPayload> {
+  const supabase = getSupabaseAdmin();
+
+  const { data: tag, error: tagError } = await supabase
+    .from("nfc_tags")
+    .select(
+      "id, tag_code, org_id, store_id, staff_name, flow_mode, destination_url, whatsapp_number, incentive_title, incentive_code, signing_secret, last_counter, is_active"
+    )
+    .eq("tag_code", tagCode)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (tagError) {
+    throw new Error(tagError.message);
+  }
+
+  if (tag) {
+    return { tag, teamCardCode: null };
+  }
+
+  const { data: teamCard } = await supabase
+    .from("team_cards")
+    .select("tag_code")
+    .ilike("tag_code", tagCode)
+    .eq("status", "active")
+    .maybeSingle();
+
+  return {
+    tag: null,
+    teamCardCode: teamCard?.tag_code ?? null,
+  };
+}
+
+function getCachedTag(tagCode: string): Promise<ResolvedTagPayload> {
+  return unstable_cache(
+    async () => fetchTagFromDb(tagCode),
+    ["nfc-tag-lookup", tagCode],
+    { revalidate: 60, tags: [`nfc-tag:${tagCode}`] }
+  )();
+}
+
 /**
  * NFC Capture Engine (`id.chads.mx/t/[tag_code]`)
  *
  * 1. Validates tag_code & anti-fraud chip parameters (?ctr=...&sig=...)
  * 2. Preserves or issues a 30-day first-party `chads_pid` UUID cookie
- * 3. Persists the physical tap in `tap_events`
+ * 3. Persists the physical tap in `tap_events` (non-blocking via `after()` for direct redirects)
  * 4. Redirects in <500ms according to `flow_mode`:
- *    - `direct_redirect`    -> Merchant storefront with UTMs + `chads_pid`
+ *    - `direct_redirect`    -> Merchant storefront or Chads profile
  *    - `incentive_form`     -> Micro-landing `/claim/[tap_id]`
  *    - `incentive_whatsapp` -> Micro-landing `/claim/[tap_id]?channel=whatsapp`
  *                              (or direct `wa.me` when `?direct_wa=1` is set)
@@ -53,18 +114,20 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   try {
     const supabase = getSupabaseAdmin();
+    const searchParams = request.nextUrl.searchParams;
+    const ctrParam = searchParams.get("ctr");
+    const sigParam = searchParams.get("sig");
+    const hasSignedParams = Boolean(ctrParam && sigParam);
 
-    const { data: tag, error: tagError } = await supabase
-      .from("nfc_tags")
-      .select(
-        "id, tag_code, org_id, store_id, staff_name, flow_mode, destination_url, whatsapp_number, incentive_title, incentive_code, signing_secret, last_counter, is_active"
-      )
-      .eq("tag_code", tagCode)
-      .eq("is_active", true)
-      .maybeSingle();
-
-    if (tagError) {
-      console.error("[nfc-capture] Failed to fetch nfc_tag:", tagError.message);
+    let resolved: ResolvedTagPayload;
+    try {
+      // Signed NTAG 424 DNA taps read fresh `last_counter` for strict replay protection;
+      // static NFC tags use short-lived cache invalidated on tag edits.
+      resolved = hasSignedParams
+        ? await fetchTagFromDb(tagCode)
+        : await getCachedTag(tagCode);
+    } catch (lookupError) {
+      console.error("[nfc-capture] Failed to fetch nfc_tag:", lookupError);
       metric("nfc.tap", 1, { outcome: "db_error" });
       return NextResponse.json(
         { error: "Unable to resolve NFC tag at this time." },
@@ -72,19 +135,13 @@ export async function GET(request: NextRequest, context: RouteContext) {
       );
     }
 
-    if (!tag) {
-      // Seamless bridge: if tag_code belongs to a Chad Teams B2B fleet card, route to /c/[tag_code]
-      const { data: teamCard } = await supabase
-        .from("team_cards")
-        .select("tag_code")
-        .ilike("tag_code", tagCode)
-        .eq("status", "active")
-        .maybeSingle();
+    const { tag, teamCardCode } = resolved;
 
-      if (teamCard) {
+    if (!tag) {
+      if (teamCardCode) {
         const idOrigin = resolveIdOrigin(request.url);
-        const teamUrl = new URL(`/c/${teamCard.tag_code}`, idOrigin);
-        if (request.nextUrl.searchParams.get("expo") === "1") {
+        const teamUrl = new URL(`/c/${teamCardCode}`, idOrigin);
+        if (searchParams.get("expo") === "1") {
           teamUrl.searchParams.set("expo", "1");
         }
         metric("nfc.tap", 1, { outcome: "team_card_redirect" });
@@ -104,11 +161,10 @@ export async function GET(request: NextRequest, context: RouteContext) {
       ? existingCookiePid
       : crypto.randomUUID();
 
-    const searchParams = request.nextUrl.searchParams;
     const verification = verifyNfcSignature({
       tagCode: tag.tag_code,
-      ctrParam: searchParams.get("ctr"),
-      sigParam: searchParams.get("sig"),
+      ctrParam,
+      sigParam,
       secret: tag.signing_secret ?? process.env.CHADS_TAG_SIGNING_SECRET ?? null,
       lastCounter: Number(tag.last_counter ?? 0),
     });
@@ -121,46 +177,81 @@ export async function GET(request: NextRequest, context: RouteContext) {
         ? generateClaimCode()
         : null;
 
-    const { data: tapEvent, error: insertError } = await supabase
-      .from("tap_events")
-      .insert({
-        tag_id: tag.id,
-        org_id: tag.org_id,
-        store_id: tag.store_id,
-        chads_pid: chadsPid,
-        claim_code: claimCode,
-        is_verified_tap: verification.isVerified,
-        chip_counter: verification.parsedCounter,
-        device_os: deviceOs,
-        user_agent_hash: userAgentHash,
-      })
-      .select("id")
-      .single();
+    const tapId = crypto.randomUUID();
+    const tapRow = {
+      id: tapId,
+      tag_id: tag.id,
+      org_id: tag.org_id,
+      store_id: tag.store_id,
+      chads_pid: chadsPid,
+      claim_code: claimCode,
+      is_verified_tap: verification.isVerified,
+      chip_counter: verification.parsedCounter,
+      device_os: deviceOs,
+      user_agent_hash: userAgentHash,
+    };
 
-    if (insertError || !tapEvent) {
-      console.error("[nfc-capture] Failed to insert tap_event:", insertError?.message);
-      metric("nfc.tap", 1, { outcome: "insert_error", flow_mode: tag.flow_mode });
-      return NextResponse.json(
-        { error: "Failed to record tap event." },
-        { status: 500, headers: { "Cache-Control": "no-store" } }
-      );
+    const isDirectWhatsApp =
+      tag.flow_mode === "incentive_whatsapp" &&
+      searchParams.get("direct_wa") === "1" &&
+      Boolean(tag.whatsapp_number && claimCode);
+    const needsSyncTapInsert =
+      tag.flow_mode !== "direct_redirect" && !isDirectWhatsApp;
+
+    if (needsSyncTapInsert) {
+      const { error: insertError } = await supabase
+        .from("tap_events")
+        .insert(tapRow);
+
+      if (insertError) {
+        console.error(
+          "[nfc-capture] Failed to insert tap_event:",
+          insertError.message
+        );
+        metric("nfc.tap", 1, {
+          outcome: "insert_error",
+          flow_mode: tag.flow_mode,
+        });
+        return NextResponse.json(
+          { error: "Failed to record tap event." },
+          { status: 500, headers: { "Cache-Control": "no-store" } }
+        );
+      }
     }
 
-    // Persist monotonic NFC counter asynchronously after redirect response starts
-    if (verification.isVerified && verification.parsedCounter !== null) {
-      const nextCounter = verification.parsedCounter;
-      after(async () => {
-        const { error: counterErr } = await supabase
-          .from("nfc_tags")
-          .update({ last_counter: nextCounter })
-          .eq("id", tag.id)
-          .lt("last_counter", nextCounter);
+    // Persist tap_event (for direct redirects) and monotonic NFC counter asynchronously
+    if (!needsSyncTapInsert || (verification.isVerified && verification.parsedCounter !== null)) {
+      const nextCounter =
+        verification.isVerified && verification.parsedCounter !== null
+          ? verification.parsedCounter
+          : null;
 
-        if (counterErr) {
-          console.error(
-            "[nfc-capture] Failed to advance tag counter:",
-            counterErr.message
-          );
+      after(async () => {
+        if (!needsSyncTapInsert) {
+          const { error: asyncInsertErr } = await supabase
+            .from("tap_events")
+            .insert(tapRow);
+          if (asyncInsertErr) {
+            console.error(
+              "[nfc-capture] Async tap_event insert failed:",
+              asyncInsertErr.message
+            );
+          }
+        }
+
+        if (nextCounter !== null) {
+          const { error: counterErr } = await supabase
+            .from("nfc_tags")
+            .update({ last_counter: nextCounter })
+            .eq("id", tag.id)
+            .lt("last_counter", nextCounter);
+
+          if (counterErr) {
+            console.error(
+              "[nfc-capture] Failed to advance tag counter:",
+              counterErr.message
+            );
+          }
         }
       });
     }
@@ -176,18 +267,13 @@ export async function GET(request: NextRequest, context: RouteContext) {
         tagCode: tag.tag_code,
         chadsPid,
       });
-    } else if (
-      tag.flow_mode === "incentive_whatsapp" &&
-      searchParams.get("direct_wa") === "1" &&
-      tag.whatsapp_number &&
-      claimCode
-    ) {
+    } else if (isDirectWhatsApp && tag.whatsapp_number && claimCode) {
       redirectTarget = buildWhatsAppBridgeUrl({
         whatsappNumber: tag.whatsapp_number,
         claimCode,
       });
     } else {
-      const claimUrl = new URL(`/claim/${tapEvent.id}`, idOrigin);
+      const claimUrl = new URL(`/claim/${tapId}`, idOrigin);
       if (tag.flow_mode === "incentive_whatsapp") {
         claimUrl.searchParams.set("channel", "whatsapp");
       }
@@ -209,7 +295,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       "Cache-Control",
       "no-store, no-cache, must-revalidate, private"
     );
-    response.headers.set("X-Chads-Tap-Id", tapEvent.id);
+    response.headers.set("X-Chads-Tap-Id", tapId);
     response.headers.set(
       "X-Chads-Verified",
       verification.isVerified ? "1" : "0"
