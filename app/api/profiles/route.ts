@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { metric } from "@vercel/functions";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -246,8 +246,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    revalidateTag(`profile:${saved.handle}`);
     revalidatePath(`/u/${saved.handle}`);
     if (previousHandle && previousHandle !== saved.handle) {
+      revalidateTag(`profile:${previousHandle}`);
       revalidatePath(`/u/${previousHandle}`);
     }
 
