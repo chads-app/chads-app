@@ -115,8 +115,8 @@ export function ProfileQrCard({
               alt={`Código QR de ${handle}`}
               className="h-full w-full object-contain"
             />
-            <div className="pointer-events-none absolute flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-polaris-border">
-              <ChadsLogo variant="mark" size="md" />
+            <div className="pointer-events-none absolute flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1 shadow-sm ring-1 ring-polaris-border">
+              <ChadsLogo variant="mark" size="md" tone="badge" />
             </div>
           </>
         ) : (

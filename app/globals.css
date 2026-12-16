@@ -3,9 +3,17 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --chads-dark: #111111;
+    --chads-orange: #ff5500;
+    --chads-orange-accessible: #c2410c;
+    --chads-slate: #334155;
+    --chads-blueprint: #f8fafc;
+  }
+
   html {
-    background-color: #f8fafc;
-    color: #111111;
+    background-color: var(--chads-blueprint);
+    color: var(--chads-dark);
     scroll-behavior: smooth;
   }
 

@@ -616,7 +616,17 @@ export function MyCardClient({
                       className={`relative overflow-hidden rounded-2xl border p-6 shadow-lg transition-all ${finish.surfaceClass}`}
                     >
                       <div className="flex items-center justify-between">
-                        <ChadsLogo variant="lockup" size="sm" />
+                        <ChadsLogo
+                          variant="lockup"
+                          size="sm"
+                          tone={
+                            cardFinish === "frost_white"
+                              ? "light"
+                              : cardFinish === "chads_orange"
+                                ? "orange"
+                                : "dark"
+                          }
+                        />
                         <Nfc
                           className={`h-6 w-6 ${
                             cardFinish === "frost_white"
@@ -660,7 +670,17 @@ export function MyCardClient({
                       <div
                         className={`-mt-1 flex h-44 w-44 flex-col items-center justify-center rounded-full border-2 p-4 text-center shadow-xl transition-all ${finish.surfaceClass}`}
                       >
-                        <ChadsLogo variant="mark" size="md" />
+                        <ChadsLogo
+                          variant="mark"
+                          size="md"
+                          tone={
+                            cardFinish === "frost_white"
+                              ? "light"
+                              : cardFinish === "chads_orange"
+                                ? "orange"
+                                : "dark"
+                          }
+                        />
                         <p className="mt-2.5 line-clamp-1 text-xs font-semibold">
                           {labelName || org.name}
                         </p>
@@ -683,7 +703,17 @@ export function MyCardClient({
                       <div
                         className={`flex h-40 w-40 flex-col items-center justify-center rounded-full border-2 border-dashed p-4 text-center shadow-lg transition-all ${finish.surfaceClass}`}
                       >
-                        <ChadsLogo variant="mark" size="md" />
+                        <ChadsLogo
+                          variant="mark"
+                          size="md"
+                          tone={
+                            cardFinish === "frost_white"
+                              ? "light"
+                              : cardFinish === "chads_orange"
+                                ? "orange"
+                                : "dark"
+                          }
+                        />
                         <p className="mt-2 line-clamp-1 text-xs font-semibold">
                           {labelName || org.name}
                         </p>

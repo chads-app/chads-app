@@ -186,7 +186,7 @@ export function LandingPage() {
             </Link>
             <a
               href="#precios"
-              className="rounded-lg bg-[#FF5500] px-4 py-2 text-[13px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,85,0,0.65)] transition-all hover:bg-[#E64D00] hover:shadow-[0_8px_24px_-6px_rgba(255,85,0,0.75)]"
+              className="rounded-lg bg-[#FF5500] px-4 py-2 text-[13px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,85,0,0.65)] transition-all hover:bg-[#C2410C] hover:shadow-[0_8px_24px_-6px_rgba(255,85,0,0.75)]"
             >
               Solicitar Tarjeta
             </a>
@@ -223,7 +223,7 @@ export function LandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <a
                   href="#precios"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-6 py-3.5 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.55)] transition-all hover:-translate-y-0.5 hover:bg-[#E64D00]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-6 py-3.5 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.55)] transition-all hover:-translate-y-0.5 hover:bg-[#C2410C]"
                 >
                   <span>Elegir mi plan</span>
                   <ArrowRight className="h-4 w-4" />
@@ -263,13 +263,14 @@ export function LandingPage() {
                     <ChadsLogo
                       variant="mark"
                       size="xs"
-                      className="shrink-0"
+                      tone="badge"
+                      className="h-5 w-5 shrink-0"
                     />
-                    <p className="text-[12.5px] leading-snug text-slate-600">
+                    <p className="text-[12.5px] leading-snug text-[#334155]">
                       <strong className="font-bold text-[#111111]">
-                        Nuestra esquina cortada
+                        Nuestro trazo naranja
                       </strong>{" "}
-                      nace del corte diagonal que alineaba las tarjetas
+                      nace del chad rectangular que activaba las tarjetas
                       originales.
                     </p>
                   </div>
@@ -523,7 +524,7 @@ export function LandingPage() {
                       href={meta.href}
                       className={`mt-7 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-[13.5px] font-bold transition-all ${
                         meta.highlighted
-                          ? "bg-[#FF5500] text-white shadow-[0_10px_24px_-8px_rgba(255,85,0,0.6)] hover:bg-[#E64D00]"
+                          ? "bg-[#FF5500] text-white shadow-[0_10px_24px_-8px_rgba(255,85,0,0.6)] hover:bg-[#C2410C]"
                           : "border border-slate-200 bg-[#F8FAFC] text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-white"
                       }`}
                     >
@@ -559,7 +560,7 @@ export function LandingPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <Link
                     href="/store?plan=solo"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-6 py-3.5 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.65)] transition-all hover:bg-[#E64D00]"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-6 py-3.5 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.65)] transition-all hover:bg-[#C2410C]"
                   >
                     <span>Configurar mi pedido</span>
                     <ArrowRight className="h-4 w-4" />

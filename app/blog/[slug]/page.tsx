@@ -208,7 +208,7 @@ export default async function BlogArticlePage({ params }: BlogArticleProps) {
             </Link>
             <Link
               href="/#precios"
-              className="rounded-lg bg-[#FF5500] px-4 py-2 text-[13px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,85,0,0.65)] hover:bg-[#E64D00]"
+              className="rounded-lg bg-[#FF5500] px-4 py-2 text-[13px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,85,0,0.65)] hover:bg-[#C2410C]"
             >
               Solicitar Tarjeta
             </Link>
@@ -333,7 +333,7 @@ export default async function BlogArticlePage({ params }: BlogArticleProps) {
               <div className="flex flex-wrap gap-2.5">
                 <Link
                   href={ctaHref}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-5 py-3 text-[13.5px] font-bold text-white shadow-[0_10px_24px_-6px_rgba(255,85,0,0.65)] hover:bg-[#E64D00]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-5 py-3 text-[13.5px] font-bold text-white shadow-[0_10px_24px_-6px_rgba(255,85,0,0.65)] hover:bg-[#C2410C]"
                 >
                   <span>
                     {post.cta_plan === "free"

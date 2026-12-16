@@ -833,7 +833,17 @@ export function StorefrontClient() {
                     className={`relative overflow-hidden rounded-2xl border p-4 shadow-md transition-all ${activeFinish.surfaceClass}`}
                   >
                     <div className="flex items-center justify-between">
-                      <ChadsLogo variant="lockup" size="xs" />
+                      <ChadsLogo
+                        variant="lockup"
+                        size="xs"
+                        tone={
+                          selectedFinish === "frost_white"
+                            ? "light"
+                            : selectedFinish === "chads_orange"
+                              ? "orange"
+                              : "dark"
+                        }
+                      />
                       <Nfc className="h-5 w-5 opacity-75" />
                     </div>
                     <div className="mt-7">
@@ -1157,7 +1167,7 @@ export function StorefrontClient() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-5 py-3.5 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.65)] transition-all hover:bg-[#E64D00] disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-5 py-3.5 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.65)] transition-all hover:bg-[#C2410C] disabled:opacity-60"
               >
                 {submitting ? (
                   <>

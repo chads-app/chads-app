@@ -626,7 +626,7 @@ export function DemoSetupClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-5 py-3 text-[14.5px] font-black text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.7)] transition-all hover:bg-[#E64D00] disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-5 py-3 text-[14.5px] font-black text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.7)] transition-all hover:bg-[#C2410C] disabled:opacity-60"
               >
                 {submitting ? (
                   <>

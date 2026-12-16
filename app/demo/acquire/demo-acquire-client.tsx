@@ -590,8 +590,18 @@ export function DemoAcquireClient({
                           {brief?.contactRole ?? "Tarjeta NFC sin contacto"}
                         </p>
                       </div>
-                      <div className="opacity-85">
-                        <ChadsLogo variant="mark" size="xs" />
+                      <div className="opacity-90">
+                        <ChadsLogo
+                          variant="mark"
+                          size="xs"
+                          tone={
+                            finish === "frost_white"
+                              ? "light"
+                              : finish === "chads_orange"
+                                ? "orange"
+                                : "dark"
+                          }
+                        />
                       </div>
                     </div>
                   </div>
@@ -635,7 +645,7 @@ export function DemoAcquireClient({
                     type="button"
                     onClick={handleSimulatePurchase}
                     disabled={submitting}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-5 py-3.5 text-[14.5px] font-black text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.65)] transition-all hover:bg-[#E64D00] disabled:opacity-60"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-5 py-3.5 text-[14.5px] font-black text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.65)] transition-all hover:bg-[#C2410C] disabled:opacity-60"
                   >
                     {submitting ? (
                       <>

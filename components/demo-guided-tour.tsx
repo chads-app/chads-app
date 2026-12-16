@@ -604,7 +604,7 @@ export function DemoGuidedTour({
             <button
               type="button"
               onClick={() => goToStep(safeIndex + 1)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-[13px] font-black text-white shadow-[0_10px_24px_-8px_rgba(255,85,0,0.7)] transition-all hover:bg-[#E64D00]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-[13px] font-black text-white shadow-[0_10px_24px_-8px_rgba(255,85,0,0.7)] transition-all hover:bg-[#C2410C]"
             >
               {isLastStep ? (
                 <>

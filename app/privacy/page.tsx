@@ -52,7 +52,7 @@ export default function PrivacyPage() {
 
           <Link
             href="/store?plan=solo"
-            className="inline-flex items-center rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13.5px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.6)] transition-all hover:bg-[#E64D00]"
+            className="inline-flex items-center rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13.5px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.6)] transition-all hover:bg-[#C2410C]"
           >
             Solicitar Tarjeta
           </Link>

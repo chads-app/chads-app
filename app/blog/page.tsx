@@ -110,7 +110,7 @@ export default async function BlogIndexPage() {
             </Link>
             <Link
               href="/#precios"
-              className="rounded-lg bg-[#FF5500] px-4 py-2 text-[13px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,85,0,0.65)] transition-all hover:bg-[#E64D00]"
+              className="rounded-lg bg-[#FF5500] px-4 py-2 text-[13px] font-bold text-white shadow-[0_6px_20px_-6px_rgba(255,85,0,0.65)] transition-all hover:bg-[#C2410C]"
             >
               Solicitar Tarjeta
             </Link>

@@ -179,7 +179,7 @@ export function InviteAcceptClient({
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-4 py-3 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.6)] transition-all hover:bg-[#E64D00] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-4 py-3 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.6)] transition-all hover:bg-[#C2410C] disabled:opacity-60"
               >
                 <Lock className="h-4 w-4" />
                 {submitting ? "Activando cuenta..." : "Activar acceso interno"}

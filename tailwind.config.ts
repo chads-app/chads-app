@@ -11,15 +11,19 @@ const config: Config = {
     extend: {
       colors: {
         chads: {
+          // Ruta 3.1 Official Brand Palette
+          ink: "#111111", // Primario Oscuro
+          accent: "#FF5500", // Naranja Chads
+          accentHover: "#C2410C", // Naranja Accesible
+          accentAccessible: "#C2410C", // Naranja Accesible (AA/AAA)
+          slate: "#334155", // Texto Slate
+          blueprint: "#F8FAFC", // Base Blueprint
           // Dark Dev Console tokens ($ chads dev)
-          bg: "#0A0A0A",
+          bg: "#111111",
           surface: "#161616",
           surfaceHover: "#1D1D1D",
           border: "#262626",
           borderStrong: "#383838",
-          // Brand electric warm orange (unified with chads.mx landing)
-          accent: "#FF5500",
-          accentHover: "#E64D00",
           accentMuted: "rgba(255, 85, 0, 0.12)",
           text: "#F5F5F5",
           muted: "#A1A1AA",
@@ -33,6 +37,7 @@ const config: Config = {
           border: "#E2E8F0",
           borderStrong: "#CBD5E1",
           ink: "#111111",
+          slate: "#334155",
           muted: "#64748B",
           subtle: "#94A3B8",
           peachBg: "#FFF5F0",
@@ -59,6 +64,7 @@ const config: Config = {
         ],
         lato: ["var(--font-lato)", "Lato", "sans-serif"],
         mono: [
+          "var(--font-jetbrains-mono)",
           "JetBrains Mono",
           "ui-monospace",
           "SFMono-Regular",

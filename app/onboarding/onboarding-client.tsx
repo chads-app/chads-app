@@ -126,7 +126,7 @@ export function OnboardingClient({ userEmail }: { userEmail: string }) {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-4 py-3 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.6)] transition-all hover:bg-[#E64D00] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-4 py-3 text-[14px] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,85,0,0.6)] transition-all hover:bg-[#C2410C] disabled:opacity-60"
             >
               {loading ? "Creando espacio..." : "Entrar a Chads"}
               <ArrowRight className="h-4 w-4" />

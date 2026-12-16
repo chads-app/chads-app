@@ -106,7 +106,7 @@ export default function AboutPage() {
             </Link>
             <Link
               href="/store?plan=solo"
-              className="inline-flex items-center rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13.5px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.6)] transition-all hover:bg-[#E64D00]"
+              className="inline-flex items-center rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13.5px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.6)] transition-all hover:bg-[#C2410C]"
             >
               Solicitar Tarjeta
             </Link>
@@ -150,7 +150,7 @@ export default function AboutPage() {
             </p>
             <p>
               En <strong className="text-[#111111]">chads.mx</strong> conservamos la elegancia de
-              un objeto físico preciso —reconocible en la esquina diagonal de nuestro logotipo— y lo
+              un objeto físico preciso —representado en el trazo naranja rectangular de nuestro logotipo— y lo
               combinamos con tecnología NFC sin contacto y herramientas comerciales en la nube.
               Actualizas tu perfil en dos clics, reasignas tarjetas cuando tu equipo crece y mides
               cada interacción en tiempo real.
@@ -236,7 +236,7 @@ export default function AboutPage() {
               </Link>
               <Link
                 href="/#precios"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.6)] transition-all hover:bg-[#E64D00]"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.6)] transition-all hover:bg-[#C2410C]"
               >
                 <span>Ver planes y precios</span>
                 <ArrowRight className="h-4 w-4" />

@@ -249,7 +249,7 @@ export function PolarisShell({
                 className="group relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-slate-100"
               >
                 <span className="group-hover:hidden">
-                  <ChadsLogo variant="mark" size="sm" />
+                  <ChadsLogo variant="mark" size="sm" tone="badge" />
                 </span>
                 <PanelLeftOpen className="hidden h-4 w-4 text-[#FF5500] group-hover:block" />
               </button>

@@ -258,12 +258,18 @@ export function HeroChadCards() {
                 <ChadsLogo
                   variant="lockup"
                   size="sm"
-                  className="h-[22px] sm:h-[26px]"
+                  tone="dark"
+                  className="scale-[0.9] origin-right"
                 />
               </div>
 
-              <div className="flex items-center justify-center opacity-[0.07]">
-                <ChadsLogo variant="mark" size="lg" className="h-16 w-16" />
+              <div className="flex items-center justify-center opacity-[0.09]">
+                <ChadsLogo
+                  variant="mark"
+                  size="lg"
+                  tone="dark"
+                  className="h-16 w-16"
+                />
               </div>
 
               <div className="flex items-end justify-between">

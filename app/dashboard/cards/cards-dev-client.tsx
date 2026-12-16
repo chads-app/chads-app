@@ -684,7 +684,7 @@ export function CardsDevClient({
             {/* Brand Header */}
             <div className="flex items-center justify-between px-2 py-1">
               <div className="flex items-center gap-2">
-                <ChadsLogo variant="mark" size="md" />
+                <ChadsLogo variant="mark" size="md" tone="dark" />
                 <span className="font-mono text-sm font-semibold tracking-tight text-white">
                   <span className="text-chads-accent">$</span> chads dev
                 </span>

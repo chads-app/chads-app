@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Lato } from "next/font/google";
+import { JetBrains_Mono, Lato } from "next/font/google";
 import "./globals.css";
 
 const lato = Lato({
@@ -9,9 +9,16 @@ const lato = Lato({
   display: "swap",
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(
-    `https://${process.env.NEXT_PUBLIC_APP_DOMAIN ?? "app.chads.mx"}`
+    `https://${process.env.NEXT_PUBLIC_SITE_DOMAIN ?? "chads.mx"}`
   ),
   title: "chads.mx — Una tarjeta inició la era digital. Esta la simplifica.",
   description:
@@ -20,7 +27,7 @@ export const metadata: Metadata = {
     title: "chads.mx — Una tarjeta inició la era digital. Esta la simplifica.",
     description:
       "Chads: simple, sencillo, sin complicaciones. Tarjetas NFC, CRM y ventas en tiempo real.",
-    images: [{ url: "/chads-og.jpg", width: 1024, height: 571, alt: "chads.mx" }],
+    images: [{ url: "/chads-og.jpg", width: 1200, height: 630, alt: "chads.mx" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -39,8 +46,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={lato.variable}>
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+    <html lang="es" className={`${lato.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-[#F8FAFC] font-sans text-[#111111] antialiased">
+        {children}
+      </body>
     </html>
   );
 }

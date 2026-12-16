@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 100" fill="none">
+  <path d="M50 0A50 50 0 1 0 50 100V82A32 32 0 1 1 50 18V0Z" fill="#111111"/>
+  <rect x="65" y="24" width="18" height="52" rx="1.5" fill="#FF5500"/>
+  <text x="108" y="75" fill="#111111" font-family="Lato, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-2.5">chads</text>
+</svg>

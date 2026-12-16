@@ -332,7 +332,12 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
           {/* Top Utility Row (scales cleanly Mobile -> Tablet -> Desktop) */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <ChadsLogo variant="lockup" size="xs" className="hidden sm:block" />
+              <ChadsLogo
+                variant="lockup"
+                size="xs"
+                tone={isDark || isBrand ? "dark" : "light"}
+                className="hidden sm:inline-flex"
+              />
               {data.isDemo ? (
                 <span className="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#111111] shadow-polaris">
                   Vista demo
@@ -737,7 +742,11 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
                 : "border-slate-200 bg-white/95 text-slate-600 shadow-xs hover:border-[#FF5500]/40 hover:text-[#111111]"
             }`}
           >
-            <ChadsLogo variant="mark" size="xs" />
+            <ChadsLogo
+              variant="mark"
+              size="xs"
+              tone={isBrand || isDark ? "dark" : "light"}
+            />
             <span>Tarjeta digital creada con Chads</span>
             <span className="inline-flex items-center gap-0.5 text-[#FF5500]">
               ¡Crea la tuya!

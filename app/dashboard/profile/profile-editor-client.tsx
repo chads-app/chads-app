@@ -1979,6 +1979,7 @@ export function ProfileEditorClient({
                       <ChadsLogo
                         variant="mark"
                         size="xs"
+                        tone={isDarkPreview ? "dark" : "light"}
                         className="h-3.5 w-3.5"
                       />
                       <span

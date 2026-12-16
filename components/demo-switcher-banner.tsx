@@ -592,7 +592,7 @@ export function DemoSwitcherBanner({
                   type="button"
                   disabled={savingLink}
                   onClick={() => registerAndUseSalesLink("copy")}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-4 py-3 text-[13.5px] font-black text-white shadow-[0_10px_24px_-8px_rgba(255,85,0,0.65)] transition-all hover:bg-[#E64D00] disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-4 py-3 text-[13.5px] font-black text-white shadow-[0_10px_24px_-8px_rgba(255,85,0,0.65)] transition-all hover:bg-[#C2410C] disabled:opacity-60"
                 >
                   {copiedLink ? (
                     <>

@@ -180,7 +180,7 @@ export function PlansClient({
                     className={
                       isCurrent
                         ? "w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-[13px] font-bold text-slate-400"
-                        : "inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.55)] transition-all hover:bg-[#E64D00] disabled:opacity-60"
+                        : "inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.55)] transition-all hover:bg-[#C2410C] disabled:opacity-60"
                     }
                   >
                     <span>

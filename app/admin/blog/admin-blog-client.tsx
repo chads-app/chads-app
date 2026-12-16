@@ -165,7 +165,7 @@ export function AdminBlogClient({
             <button
               type="button"
               onClick={() => setShowForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#E64D00]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#C2410C]"
             >
               <Plus className="h-3.5 w-3.5" />
               {showForm ? "Cerrar editor" : "Nuevo artículo GEO"}
@@ -343,7 +343,7 @@ export function AdminBlogClient({
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-xl bg-[#FF5500] px-5 py-2 text-xs font-bold text-white hover:bg-[#E64D00] disabled:opacity-60"
+                className="rounded-xl bg-[#FF5500] px-5 py-2 text-xs font-bold text-white hover:bg-[#C2410C] disabled:opacity-60"
               >
                 {saving ? "Publicando..." : "Publicar ahora"}
               </button>
