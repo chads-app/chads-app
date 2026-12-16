@@ -209,6 +209,51 @@ export function PlansClient({
             );
           })}
         </div>
+
+        {/* Add-on: Chads AI Pro (Consultas Adicionales IA) */}
+        <section
+          id="ai-pro"
+          className="relative overflow-hidden rounded-3xl border border-[#111111] bg-[#111111] p-6 text-white shadow-xl sm:p-7"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF5500] via-[#FF7A33] to-transparent"
+          />
+          <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5500]/20 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#FF7A33] ring-1 ring-[#FF5500]/40">
+                <Sparkles className="h-3 w-3" />
+                Add-on Opcional · Consultas Extra IA
+              </span>
+              <h2 className="text-xl font-black tracking-tight text-white">
+                Chads AI Pro · +$149 MXN / mes
+              </h2>
+              <p className="max-w-2xl text-[13px] leading-relaxed text-zinc-300">
+                La <strong className="text-white">configuración de tu SaaS con el Agente Chads</strong> (perfil, tarjetas NFC, agenda y CRM) ya está{" "}
+                <strong className="text-emerald-400">incluida en todos los planes</strong>.
+                Agrega <strong>Chads AI Pro</strong> cuando quieras{" "}
+                <strong>+500 consultas comerciales al mes</strong>: Concierge IA 24/7 en tu tarjeta pública, redacción personalizada de seguimiento por WhatsApp/correo y consultas analíticas avanzadas.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
+              <Link
+                href="/dashboard/assistant"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-5 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#C2410C]"
+              >
+                Probar Agente Chads
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a
+                href="https://wa.me/525512345678?text=Hola%2C%20quiero%20activar%20el%20Add-on%20Chads%20AI%20Pro%20(%2B%24149%20MXN%2Fmes)"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/5 px-5 py-2 text-[12px] font-bold text-white transition-colors hover:bg-white/10"
+              >
+                Activar Add-on AI Pro
+              </a>
+            </div>
+          </div>
+        </section>
       </div>
     </PolarisShell>
   );

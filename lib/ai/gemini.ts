@@ -4,22 +4,29 @@ import { metric } from "@vercel/functions";
 import type { LanguageModel } from "ai";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { PlanTier } from "@/lib/plans/entitlements";
-import type { AiFeatureKey } from "@/lib/types/database";
+import type { AiBillingTier, AiFeatureKey } from "@/lib/types/database";
 
 /**
- * Hard monthly AI action quotas by Chads plan tier.
- * Keeps per-tenant AI spend strictly bounded (<10% of plan MRR).
+ * Layer 1 — Included SaaS Configuration AI (fair-use monthly cap by plan).
+ * Strictly scoped to configuring profile, NFC tags, booking, CRM & team inside Chads.
  */
-export const AI_MONTHLY_QUOTAS: Record<PlanTier, number> = {
-  free: 15,
-  solo: 150,
+export const AI_CONFIG_MONTHLY_QUOTAS: Record<PlanTier, number> = {
+  free: 30,
+  solo: 200,
   teams: 600,
-  omni: 2000,
+  omni: 1500,
 };
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
+/**
+ * Layer 2 — Paid Extra AI Queries Add-on ("Chads AI Pro" · +$149 MXN/mes).
+ * Covers public Concierge 24/7, commercial follow-up copywriting, and advanced analytics.
+ * Orgs without the add-on get 5 complimentary trial queries per month so they can test it.
+ */
+export const AI_PRO_TRIAL_QUERIES = 5;
+export const AI_PRO_ADDON_MONTHLY_QUERIES = 500;
+export const AI_PRO_ADDON_PRICE_MXN = 149;
 
-// Conservative USD per 1M token reference rates for Flash-Lite cost estimation
+const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
 const ESTIMATED_INPUT_USD_PER_M = 0.25;
 const ESTIMATED_OUTPUT_USD_PER_M = 1.5;
 
@@ -29,13 +36,6 @@ export interface ResolvedAiModel {
   provider: "google-direct" | "vercel-ai-gateway";
 }
 
-/**
- * Resolves the Gemini language model cleanly:
- *  1. Uses direct Google AI Studio when `GEMINI_API_KEY` or `GOOGLE_GENERATIVE_AI_API_KEY` is set
- *     (ideal for free-tier testing in `dev` or BYOK production).
- *  2. Falls back to Vercel AI Gateway (`google/<model>`) when `AI_GATEWAY_API_KEY` or
- *     `VERCEL_OIDC_TOKEN` is available on Vercel deployments.
- */
 export function resolveGeminiModel(): ResolvedAiModel | null {
   const configured = (process.env.CHADS_AI_MODEL ?? DEFAULT_GEMINI_MODEL).trim();
   const bareModelId = configured.startsWith("google/")
@@ -70,51 +70,124 @@ export function resolveGeminiModel(): ResolvedAiModel | null {
   return null;
 }
 
+export interface QuotaBucket {
+  allowed: boolean;
+  used: number;
+  limit: number;
+  remaining: number;
+}
+
 export interface AiQuotaStatus {
+  /** Backward-compatible summary for the requested bucket */
   allowed: boolean;
   used: number;
   limit: number;
   remaining: number;
   planTier: PlanTier;
+  proAddonActive: boolean;
+  extraCredits: number;
+  config: QuotaBucket;
+  pro: QuotaBucket;
 }
 
 function getCurrentMonthStartIso(): string {
   const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
+  ).toISOString();
 }
 
 export async function getOrgAiQuotaStatus(
   orgId: string,
-  planTier: PlanTier
+  planTier: PlanTier,
+  requestedTier: AiBillingTier = "included_config"
 ): Promise<AiQuotaStatus> {
-  const limit = AI_MONTHLY_QUOTAS[planTier] ?? AI_MONTHLY_QUOTAS.free;
+  const configLimit =
+    AI_CONFIG_MONTHLY_QUOTAS[planTier] ?? AI_CONFIG_MONTHLY_QUOTAS.free;
 
   try {
     const admin = getSupabaseAdmin();
-    const { count, error } = await admin
-      .from("ai_usage_events")
-      .select("id", { count: "exact", head: true })
-      .eq("org_id", orgId)
-      .gte("created_at", getCurrentMonthStartIso());
+    const monthStart = getCurrentMonthStartIso();
 
-    if (error) {
-      // Fail open if migration hasn't been applied yet so UI never hard-crashes
-      console.warn("[ai-quota] Could not read ai_usage_events:", error.message);
-      return { allowed: true, used: 0, limit, remaining: limit, planTier };
-    }
+    const [orgRes, configCountRes, proCountRes] = await Promise.all([
+      admin
+        .from("organizations")
+        .select("ai_pro_addon_active, ai_extra_credits")
+        .eq("id", orgId)
+        .maybeSingle(),
+      admin
+        .from("ai_usage_events")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", orgId)
+        .eq("billing_tier", "included_config")
+        .gte("created_at", monthStart),
+      admin
+        .from("ai_usage_events")
+        .select("id", { count: "exact", head: true })
+        .eq("org_id", orgId)
+        .eq("billing_tier", "paid_addon")
+        .gte("created_at", monthStart),
+    ]);
 
-    const used = count ?? 0;
-    const remaining = Math.max(0, limit - used);
+    const proAddonActive = Boolean(orgRes.data?.ai_pro_addon_active);
+    const extraCredits = Math.max(0, Number(orgRes.data?.ai_extra_credits ?? 0));
+    const proLimit =
+      (proAddonActive ? AI_PRO_ADDON_MONTHLY_QUERIES : AI_PRO_TRIAL_QUERIES) +
+      extraCredits;
+
+    const configUsed = configCountRes.error ? 0 : (configCountRes.count ?? 0);
+    const proUsed = proCountRes.error ? 0 : (proCountRes.count ?? 0);
+
+    const config: QuotaBucket = {
+      allowed: configUsed < configLimit,
+      used: configUsed,
+      limit: configLimit,
+      remaining: Math.max(0, configLimit - configUsed),
+    };
+
+    const pro: QuotaBucket = {
+      allowed: proUsed < proLimit,
+      used: proUsed,
+      limit: proLimit,
+      remaining: Math.max(0, proLimit - proUsed),
+    };
+
+    const active = requestedTier === "paid_addon" ? pro : config;
+
     return {
-      allowed: used < limit,
-      used,
-      limit,
-      remaining,
+      allowed: active.allowed,
+      used: active.used,
+      limit: active.limit,
+      remaining: active.remaining,
       planTier,
+      proAddonActive,
+      extraCredits,
+      config,
+      pro,
     };
   } catch (err) {
-    console.warn("[ai-quota] Unexpected error checking quota:", err);
-    return { allowed: true, used: 0, limit, remaining: limit, planTier };
+    console.warn("[ai-quota] Fallback quota status:", err);
+    const config: QuotaBucket = {
+      allowed: true,
+      used: 0,
+      limit: configLimit,
+      remaining: configLimit,
+    };
+    const pro: QuotaBucket = {
+      allowed: true,
+      used: 0,
+      limit: AI_PRO_TRIAL_QUERIES,
+      remaining: AI_PRO_TRIAL_QUERIES,
+    };
+    const active = requestedTier === "paid_addon" ? pro : config;
+    return {
+      ...active,
+      planTier,
+      proAddonActive: false,
+      extraCredits: 0,
+      config,
+      pro,
+    };
   }
 }
 
@@ -122,11 +195,19 @@ export async function recordAiUsage(params: {
   orgId: string;
   userId?: string | null;
   feature: AiFeatureKey;
+  billingTier?: AiBillingTier;
   model: string;
   inputTokens?: number | null;
   outputTokens?: number | null;
   totalTokens?: number | null;
 }): Promise<void> {
+  const billingTier: AiBillingTier =
+    params.billingTier ??
+    (params.feature === "profile_concierge" ||
+    params.feature === "crm_followup"
+      ? "paid_addon"
+      : "included_config");
+
   const promptTokens = Math.max(0, Math.round(params.inputTokens ?? 0));
   const completionTokens = Math.max(0, Math.round(params.outputTokens ?? 0));
   const totalTokens = Math.max(
@@ -142,10 +223,12 @@ export async function recordAiUsage(params: {
 
   metric("ai.action", 1, {
     feature: params.feature,
+    billing_tier: billingTier,
     model: params.model,
   });
   metric("ai.tokens", totalTokens, {
     feature: params.feature,
+    billing_tier: billingTier,
     model: params.model,
   });
 
@@ -155,6 +238,7 @@ export async function recordAiUsage(params: {
       org_id: params.orgId,
       user_id: params.userId ?? null,
       feature: params.feature,
+      billing_tier: billingTier,
       model: params.model,
       prompt_tokens: promptTokens,
       completion_tokens: completionTokens,
@@ -166,10 +250,6 @@ export async function recordAiUsage(params: {
   }
 }
 
-/**
- * Safely fetches a compact plain-text excerpt from a public HTTPS website
- * for Profile Autofill (blocks localhost / private IPs & caps response size).
- */
 export async function fetchPublicWebsiteSnippet(
   rawUrl: string
 ): Promise<{ url: string; text: string } | null> {
@@ -220,7 +300,8 @@ export async function fetchPublicWebsiteSnippet(
     if (!res.ok) return null;
     const html = (await res.text()).slice(0, 80_000);
 
-    const title = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "";
+    const title =
+      html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "";
     const metaDesc =
       html.match(
         /<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i
@@ -257,7 +338,6 @@ export async function fetchPublicWebsiteSnippet(
   }
 }
 
-// Lightweight per-instance sliding-window rate limiter for public /u/[handle] Concierge
 const conciergeWindowMap = new Map<string, number[]>();
 const CONCIERGE_MAX_PER_HOUR = 5;
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -279,7 +359,6 @@ export function checkConciergeRateLimit(key: string): {
   timestamps.push(now);
   conciergeWindowMap.set(key, timestamps);
 
-  // Periodic cleanup to keep memory bounded
   if (conciergeWindowMap.size > 1500) {
     for (const [k, list] of conciergeWindowMap.entries()) {
       const fresh = list.filter((t) => now - t < ONE_HOUR_MS);

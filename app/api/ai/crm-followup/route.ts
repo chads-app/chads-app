@@ -32,7 +32,9 @@ interface FollowupBody {
 
 export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as FollowupBody | null;
-  const auth = await authorizeAiRequest(body?.org_id);
+  const auth = await authorizeAiRequest(body?.org_id, {
+    billingTier: "paid_addon",
+  });
   if (!auth.ok) return auth.response;
 
   if (!isValidUuid(body?.lead_id)) {
@@ -108,6 +110,7 @@ export async function POST(request: NextRequest) {
         orgId: auth.ctx.orgId,
         userId: auth.ctx.userId,
         feature: "crm_followup",
+        billingTier: "paid_addon",
         model: auth.ctx.ai.modelId,
         inputTokens: result.usage?.inputTokens,
         outputTokens: result.usage?.outputTokens,

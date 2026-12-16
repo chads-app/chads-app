@@ -104,6 +104,8 @@ export type OrganizationRow = {
   cfdi_rfc: string | null;
   whatsapp_default_number: string | null;
   plan_tier: PlanTier;
+  ai_pro_addon_active?: boolean;
+  ai_extra_credits?: number;
   created_at: string;
 };
 
@@ -147,11 +149,14 @@ export type AiFeatureKey =
   | "command_bar"
   | "profile_concierge";
 
+export type AiBillingTier = "included_config" | "paid_addon";
+
 export type AiUsageEventRow = {
   id: string;
   org_id: string;
   user_id: string | null;
   feature: AiFeatureKey;
+  billing_tier?: AiBillingTier;
   model: string;
   prompt_tokens: number;
   completion_tokens: number;

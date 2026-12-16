@@ -95,13 +95,17 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 
-  const quota = await getOrgAiQuotaStatus(profile.org_id, planTier);
+  const quota = await getOrgAiQuotaStatus(
+    profile.org_id,
+    planTier,
+    "paid_addon"
+  );
   if (!quota.allowed) {
     return NextResponse.json(
       {
         error:
-          "El asistente alcanzó su límite mensual. Deja tus datos o escribe directo por WhatsApp.",
-        code: "quota_exceeded",
+          "El asistente alcanzó su límite mensual de consultas adicionales. Deja tus datos o escribe directo por WhatsApp.",
+        code: "addon_required",
       },
       { status: 429 }
     );
@@ -147,6 +151,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
       await recordAiUsage({
         orgId: profile.org_id,
         feature: "profile_concierge",
+        billingTier: "paid_addon",
         model: ai.modelId,
         inputTokens: result.usage?.inputTokens,
         outputTokens: result.usage?.outputTokens,

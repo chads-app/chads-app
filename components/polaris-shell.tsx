@@ -38,6 +38,7 @@ import {
 import { DemoGuidedTour } from "@/components/demo-guided-tour";
 
 export type PolarisNavKey =
+  | "assistant"
   | "overview"
   | "profile"
   | "my-card"
@@ -50,6 +51,7 @@ export type PolarisNavKey =
   | "settings";
 
 const DEFAULT_HEADER_TITLES: Record<PolarisNavKey, string> = {
+  assistant: "Agente Chads",
   profile: "Mi Perfil Digital",
   "my-card": "Tarjetas NFC",
   crm: "Mi actividad",
@@ -301,6 +303,15 @@ export function PolarisShell({
                 Tu espacio
               </p>
             ) : null}
+            {navItem(
+              {
+                key: "assistant",
+                href: "/dashboard/assistant",
+                label: "Agente Chads",
+                Icon: Sparkles,
+              },
+              collapsed
+            )}
             {navItem(
               {
                 key: "profile",

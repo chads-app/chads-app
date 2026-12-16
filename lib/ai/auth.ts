@@ -3,11 +3,13 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isValidUuid } from "@/lib/nfc/crypto";
 import { normalizePlanTier, type PlanTier } from "@/lib/plans/entitlements";
 import {
+  AI_PRO_ADDON_PRICE_MXN,
   getOrgAiQuotaStatus,
   resolveGeminiModel,
   type AiQuotaStatus,
   type ResolvedAiModel,
 } from "@/lib/ai/gemini";
+import type { AiBillingTier } from "@/lib/types/database";
 
 export interface AuthorizedAiContext {
   userId: string;
@@ -23,16 +25,13 @@ export interface AuthorizedAiContext {
 type AuthFailure = { ok: false; response: NextResponse };
 type AuthSuccess = { ok: true; ctx: AuthorizedAiContext };
 
-/**
- * Shared guard for all authenticated `/api/ai/*` endpoints:
- *  1. Verifies Supabase Auth session
- *  2. Verifies RLS-scoped organization membership
- *  3. Verifies Gemini credentials are configured
- *  4. Verifies org monthly AI quota has remaining capacity
- */
 export async function authorizeAiRequest(
   orgId: string | null | undefined,
-  options?: { skipQuotaCheck?: boolean; skipModelCheck?: boolean }
+  options?: {
+    billingTier?: AiBillingTier;
+    skipQuotaCheck?: boolean;
+    skipModelCheck?: boolean;
+  }
 ): Promise<AuthSuccess | AuthFailure> {
   if (!isValidUuid(orgId)) {
     return {
@@ -74,15 +73,20 @@ export async function authorizeAiRequest(
   }
 
   const planTier = normalizePlanTier(org.plan_tier);
-  const quota = await getOrgAiQuotaStatus(org.id, planTier);
+  const billingTier: AiBillingTier = options?.billingTier ?? "included_config";
+  const quota = await getOrgAiQuotaStatus(org.id, planTier, billingTier);
 
   if (!options?.skipQuotaCheck && !quota.allowed) {
+    const isPaidBucket = billingTier === "paid_addon";
     return {
       ok: false,
       response: NextResponse.json(
         {
-          error: `Alcanzaste tu límite mensual de ${quota.limit} acciones IA en tu plan actual. Puedes seguir usando Chads en modo manual o subir de plan.`,
-          code: "quota_exceeded",
+          error: isPaidBucket
+            ? `Agotaste tus ${quota.pro.limit} consultas adicionales de IA este mes. Activa Chads AI Pro (+$${AI_PRO_ADDON_PRICE_MXN} MXN/mes · 500 consultas extra) para continuar.`
+            : `Alcanzaste el tope mensual de uso justo (${quota.config.limit} acciones de configuración IA). Puedes seguir configurando manualmente sin límite.`,
+          code: isPaidBucket ? "addon_required" : "quota_exceeded",
+          requires_addon: isPaidBucket,
           quota,
         },
         { status: 429 }
@@ -97,7 +101,7 @@ export async function authorizeAiRequest(
       response: NextResponse.json(
         {
           error:
-            "IA no configurada aún en este entorno. Agrega GEMINI_API_KEY en Vercel (Preview/Dev) para activar Gemini.",
+            "IA no configurada aún en este entorno. Agrega GEMINI_API_KEY en Vercel para activar Gemini.",
           code: "ai_not_configured",
           quota,
         },
