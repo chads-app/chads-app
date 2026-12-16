@@ -653,6 +653,11 @@ export function ProfileEditorClient({
           </div>
         </div>
 
+        {/* Agentic AI Autofill Card — visible right at the top */}
+        {mode === "live" ? (
+          <AiProfileAutofillCard orgId={org.id} onApply={applyAiAutofill} />
+        ) : null}
+
         {/* ACCIONES RÁPIDAS — 4-Card Strip matching mockup */}
         <section className="space-y-2.5">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-polaris-muted">
@@ -1753,14 +1758,9 @@ export function ProfileEditorClient({
                 </button>
               </div>
 
-              {/* Agentic AI Autofill + Public Concierge Toggle */}
+              {/* Public Concierge IA Toggle */}
               {mode === "live" ? (
-                <div className="space-y-3 border-t border-polaris-border pt-5">
-                  <AiProfileAutofillCard
-                    orgId={org.id}
-                    onApply={applyAiAutofill}
-                  />
-
+                <div className="border-t border-polaris-border pt-5">
                   <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
