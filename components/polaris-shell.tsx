@@ -30,6 +30,7 @@ import {
   type PlanTier,
 } from "@/lib/plans/entitlements";
 import { ChadsLogo } from "@/components/chads-logo";
+import { AgenticCommandBar } from "@/components/agentic-command-bar";
 import {
   DEMO_ACCOUNT_EMAIL,
   DemoSwitcherBanner,
@@ -63,6 +64,7 @@ const DEFAULT_HEADER_TITLES: Record<PolarisNavKey, string> = {
 
 interface PolarisShellProps {
   activeNav: PolarisNavKey;
+  orgId?: string;
   orgName: string;
   orgSlug: string;
   planTier?: PlanTier;
@@ -78,6 +80,7 @@ interface PolarisShellProps {
 
 export function PolarisShell({
   activeNav,
+  orgId,
   orgName,
   orgSlug,
   planTier = "omni",
@@ -610,8 +613,12 @@ export function PolarisShell({
               ) : null}
             </div>
 
-            {/* Right User Avatar + Org Name + Clean Salir */}
-            <div className="flex shrink-0 items-center gap-3">
+            {/* Right Agentic Command Bar + User Avatar + Org Name + Clean Salir */}
+            <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+              {mode === "live" && orgId ? (
+                <AgenticCommandBar orgId={orgId} />
+              ) : null}
+
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111111] text-[11px] font-black text-white ring-2 ring-[#FF5500]/20">
                   {initials}

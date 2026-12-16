@@ -477,6 +477,7 @@ export function TeamDashboardClient({
   return (
     <PolarisShell
       activeNav="team"
+      orgId={org.id}
       orgName={org.name}
       orgSlug={org.slug}
       planTier={org.planTier}

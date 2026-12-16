@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Activity,
   Building2,
@@ -29,6 +30,10 @@ import {
   X,
 } from "lucide-react";
 import { PolarisShell } from "@/components/polaris-shell";
+import {
+  AiCrmQuickCaptureModal,
+  AiLeadFollowupBox,
+} from "@/components/ai-crm-assistant";
 import { sanitizeCsvCell } from "@/lib/security/sanitize";
 import type { PlanTier } from "@/lib/plans/entitlements";
 import type {
@@ -237,7 +242,9 @@ export function CrmClient({
   initialActivities = [],
   initialBookings = [],
 }: CrmClientProps) {
+  const router = useRouter();
   const [leads, setLeads] = useState<CrmLeadRow[]>(initialLeads);
+  const [showAiCaptureModal, setShowAiCaptureModal] = useState(false);
   const [activities, setActivities] =
     useState<CrmActivityRow[]>(initialActivities);
   const [bookings] = useState<ProfileBookingRow[]>(initialBookings);
@@ -1054,6 +1061,7 @@ export function CrmClient({
   return (
     <PolarisShell
       activeNav="crm"
+      orgId={org.id}
       orgName={org.name}
       orgSlug={org.slug}
       planTier={org.planTier}
@@ -1136,6 +1144,17 @@ export function CrmClient({
                 <Plus className="h-3.5 w-3.5 text-[#FF5500]" />
                 Registrar actividad
               </button>
+
+              {mode === "live" ? (
+                <button
+                  type="button"
+                  onClick={() => setShowAiCaptureModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#111111] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#334155]"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#FF5500]" />
+                  Captura IA
+                </button>
+              ) : null}
 
               <button
                 type="button"
@@ -1902,8 +1921,12 @@ export function CrmClient({
                 </div>
               </form>
 
-              {/* RIGHT: Contact Activity Composer + Chronological Timeline */}
+              {/* RIGHT: AI Follow-up + Contact Activity Composer + Chronological Timeline */}
               <div className="space-y-4 p-5 lg:col-span-7">
+                {mode === "live" ? (
+                  <AiLeadFollowupBox orgId={org.id} leadId={activeLead.id} />
+                ) : null}
+
                 <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
                   <p className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                     Agregar actividad a {activeLead.full_name}
@@ -2258,6 +2281,16 @@ export function CrmClient({
           </div>
         </div>
       ) : null}
+
+      <AiCrmQuickCaptureModal
+        open={showAiCaptureModal}
+        onClose={() => setShowAiCaptureModal(false)}
+        orgId={org.id}
+        onLeadCreated={() => {
+          router.refresh();
+          window.location.reload();
+        }}
+      />
     </PolarisShell>
   );
 }

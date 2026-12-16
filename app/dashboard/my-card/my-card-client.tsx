@@ -365,6 +365,7 @@ export function MyCardClient({
   return (
     <PolarisShell
       activeNav="my-card"
+      orgId={org.id}
       orgName={org.name}
       orgSlug={org.slug}
       planTier={org.planTier}

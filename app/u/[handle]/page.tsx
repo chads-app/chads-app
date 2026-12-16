@@ -98,6 +98,8 @@ async function fetchPublicProfile(handle: string): Promise<PublicProfileData | n
     canCaptureLead,
     bookingEnabled: Boolean(profile.booking_enabled),
     bookingConfig: normalizeBookingConfig(profile.booking_config),
+    aiConciergeEnabled:
+      Boolean(profile.ai_concierge_enabled) && planTier !== "free",
     source: "digital_card",
   };
 }

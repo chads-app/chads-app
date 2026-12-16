@@ -168,6 +168,7 @@ export function DashboardClient({
   return (
     <PolarisShell
       activeNav="overview"
+      orgId={org.id}
       orgName={org.name}
       orgSlug={org.slug}
       planTier={org.planTier}

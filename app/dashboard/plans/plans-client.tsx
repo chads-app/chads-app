@@ -68,6 +68,7 @@ export function PlansClient({
   return (
     <PolarisShell
       activeNav="plans"
+      orgId={org.id}
       orgName={org.name}
       orgSlug={org.slug}
       planTier={currentTier}

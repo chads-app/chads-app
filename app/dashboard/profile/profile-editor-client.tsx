@@ -31,6 +31,7 @@ import {
   Plus,
   QrCode,
   Smartphone,
+  Sparkles,
   Tablet,
   Trash2,
   X,
@@ -38,6 +39,10 @@ import {
 import { ChadsLogo } from "@/components/chads-logo";
 import { PolarisShell } from "@/components/polaris-shell";
 import { ProfileQrCard } from "@/components/profile-qr-card";
+import {
+  AiProfileAutofillCard,
+  type ProfileAutofillDraft,
+} from "@/components/ai-profile-autofill-card";
 import type { PlanTier } from "@/lib/plans/entitlements";
 import type {
   DigitalProfileRow,
@@ -202,6 +207,10 @@ export function ProfileEditorClient({
   const [bookingConfig, setBookingConfig] = useState<ProfileBookingConfig>(() =>
     normalizeBookingConfig(initialProfile?.booking_config)
   );
+  const [aiConciergeEnabled, setAiConciergeEnabled] = useState(
+    Boolean(initialProfile?.ai_concierge_enabled)
+  );
+  const [aiContext, setAiContext] = useState(initialProfile?.ai_context ?? "");
   const [bookings, setBookings] = useState<ProfileBookingRow[]>(initialBookings);
   const [updatingBookingId, setUpdatingBookingId] = useState<string | null>(null);
   const [socialLinks, setSocialLinks] = useState<SocialLinkItem[]>(
@@ -313,6 +322,8 @@ export function ProfileEditorClient({
           lead_capture_enabled: leadCaptureEnabled,
           booking_enabled: bookingEnabled,
           booking_config: bookingConfig,
+          ai_concierge_enabled: aiConciergeEnabled,
+          ai_context: aiContext.trim() || null,
           social_links: socialLinks.filter(
             (item) => item.label.trim() && item.url.trim()
           ),
@@ -359,6 +370,8 @@ export function ProfileEditorClient({
     leadCaptureEnabled,
     bookingEnabled,
     bookingConfig,
+    aiConciergeEnabled,
+    aiContext,
     socialLinks,
   ]);
 
@@ -567,11 +580,34 @@ export function ProfileEditorClient({
     });
   }
 
+  function applyAiAutofill(draft: ProfileAutofillDraft) {
+    if (draft.display_name) setDisplayName(draft.display_name);
+    if (draft.job_title) setJobTitle(draft.job_title);
+    if (draft.company_name) setCompanyName(draft.company_name);
+    if (draft.bio) setBio(draft.bio.slice(0, 280));
+    if (draft.phone) setPhone(draft.phone);
+    if (draft.whatsapp) setWhatsapp(draft.whatsapp);
+    if (draft.email) setEmail(draft.email);
+    if (draft.website_url) setWebsiteUrl(draft.website_url);
+    if (draft.website_label) setWebsiteLabel(draft.website_label);
+    if (draft.social_links.length > 0) {
+      setSocialLinks(draft.social_links);
+    }
+    if (draft.ai_context) setAiContext(draft.ai_context.slice(0, 1000));
+    if (draft.booking_title) {
+      setBookingConfig((prev) => ({
+        ...prev,
+        title: draft.booking_title || prev.title,
+      }));
+    }
+  }
+
   const isDarkPreview = themeStyle === "dark";
 
   return (
     <PolarisShell
       activeNav="profile"
+      orgId={org.id}
       orgName={org.name}
       orgSlug={org.slug}
       planTier={org.planTier}
@@ -1716,6 +1752,59 @@ export function ProfileEditorClient({
                   Agregar enlace
                 </button>
               </div>
+
+              {/* Agentic AI Autofill + Public Concierge Toggle */}
+              {mode === "live" ? (
+                <div className="space-y-3 border-t border-polaris-border pt-5">
+                  <AiProfileAutofillCard
+                    orgId={org.id}
+                    onApply={applyAiAutofill}
+                  />
+
+                  <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#111111] text-[#FF5500]">
+                          <Sparkles className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <p className="text-[13px] font-black text-[#111111]">
+                            Concierge IA en tu tarjeta pública
+                          </p>
+                          <p className="text-[11.5px] text-slate-500">
+                            {canUseLeadCapture
+                              ? "Responde dudas breves de tus prospectos (máx. 5 preguntas/hora por visitante)."
+                              : "Disponible a partir de Chad Solo."}
+                          </p>
+                        </div>
+                      </div>
+                      <input
+                        type="checkbox"
+                        disabled={!canUseLeadCapture}
+                        checked={canUseLeadCapture && aiConciergeEnabled}
+                        onChange={(e) => setAiConciergeEnabled(e.target.checked)}
+                        className="h-4 w-4 accent-[#FF5500]"
+                      />
+                    </div>
+
+                    {canUseLeadCapture && aiConciergeEnabled ? (
+                      <div className="mt-3">
+                        <label className="mb-1 block text-[11px] font-bold text-[#334155]">
+                          ¿Qué debe saber tu asistente sobre tus servicios o precios?
+                        </label>
+                        <textarea
+                          rows={3}
+                          maxLength={1000}
+                          value={aiContext}
+                          onChange={(e) => setAiContext(e.target.value)}
+                          placeholder="Ej. Implementamos tiendas Shopify y Tiendanube en 3 semanas. Diagnóstico inicial gratis de 30 min. Atendemos CDMX y todo México."
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-[#111111] placeholder:text-slate-400 focus:border-[#FF5500] focus:outline-none"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             {/* Footer: ✓ Guardado automáticamente + Lead Capture toggle */}

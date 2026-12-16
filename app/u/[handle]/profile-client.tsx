@@ -19,6 +19,7 @@ import {
   Send,
   Share2,
   Smartphone,
+  Sparkles,
   UserPlus,
   X,
 } from "lucide-react";
@@ -39,6 +40,14 @@ const ProfileBookingModal = dynamic(
   () =>
     import("@/components/profile-booking-modal").then(
       (m) => m.ProfileBookingModal
+    ),
+  { ssr: false }
+);
+
+const ProfileConciergeDrawer = dynamic(
+  () =>
+    import("@/components/profile-concierge-drawer").then(
+      (m) => m.ProfileConciergeDrawer
     ),
   { ssr: false }
 );
@@ -65,6 +74,7 @@ export interface PublicProfileData {
   canCaptureLead: boolean;
   bookingEnabled?: boolean;
   bookingConfig?: ProfileBookingConfig;
+  aiConciergeEnabled?: boolean;
   source: "nfc_card" | "digital_card";
 }
 
@@ -80,6 +90,7 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
   const [showLeadModal, setShowLeadModal] = useState(false);
   const [showBookingModal, setShowBookingModal] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [showConciergeModal, setShowConciergeModal] = useState(false);
   const [showAllChannels, setShowAllChannels] = useState(false);
   const [sharedToast, setSharedToast] = useState(false);
   const [desktopQrUrl, setDesktopQrUrl] = useState<string | null>(null);
@@ -346,6 +357,16 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
             </div>
 
             <div className="flex items-center gap-2">
+              {data.aiConciergeEnabled && !data.isDemo ? (
+                <button
+                  type="button"
+                  onClick={() => setShowConciergeModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#111111] px-3 py-1.5 text-xs font-bold text-white shadow-polaris transition-colors hover:bg-[#334155]"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#FF5500]" />
+                  Preguntar
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => setShowQrModal(true)}
@@ -889,6 +910,21 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
           hostWhatsapp={data.whatsapp ?? data.phone}
           accentColor={accent}
           config={data.bookingConfig}
+        />
+      ) : null}
+
+      {showConciergeModal && data.aiConciergeEnabled ? (
+        <ProfileConciergeDrawer
+          open={showConciergeModal}
+          onClose={() => setShowConciergeModal(false)}
+          handle={data.handle}
+          hostName={data.displayName}
+          accentColor={accent}
+          canCaptureLead={data.canCaptureLead}
+          bookingEnabled={Boolean(data.bookingEnabled && data.bookingConfig)}
+          whatsappHref={waDigits ? `https://wa.me/${waDigits}` : null}
+          onOpenLead={() => setShowLeadModal(true)}
+          onOpenBooking={() => setShowBookingModal(true)}
         />
       ) : null}
     </div>

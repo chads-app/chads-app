@@ -133,9 +133,31 @@ export type DigitalProfileRow = {
   lead_capture_enabled: boolean;
   booking_enabled?: boolean;
   booking_config?: Record<string, unknown> | null;
+  ai_concierge_enabled?: boolean;
+  ai_context?: string | null;
   is_public: boolean;
   created_at: string;
   updated_at: string;
+};
+
+export type AiFeatureKey =
+  | "profile_autofill"
+  | "crm_capture"
+  | "crm_followup"
+  | "command_bar"
+  | "profile_concierge";
+
+export type AiUsageEventRow = {
+  id: string;
+  org_id: string;
+  user_id: string | null;
+  feature: AiFeatureKey;
+  model: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+  estimated_cost_usd: number;
+  created_at: string;
 };
 
 export type ProfileBookingRow = {
@@ -621,6 +643,13 @@ export type Database = {
             | "meeting_title"
           >;
         Update: Partial<ProfileBookingRow>;
+        Relationships: [];
+      };
+      ai_usage_events: {
+        Row: AiUsageEventRow;
+        Insert: Partial<AiUsageEventRow> &
+          Pick<AiUsageEventRow, "org_id" | "feature" | "model">;
+        Update: Partial<AiUsageEventRow>;
         Relationships: [];
       };
     };

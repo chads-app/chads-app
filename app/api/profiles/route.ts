@@ -51,6 +51,8 @@ interface ProfileUpsertBody {
   lead_capture_enabled?: boolean;
   booking_enabled?: boolean;
   booking_config?: Record<string, unknown> | null;
+  ai_concierge_enabled?: boolean;
+  ai_context?: string | null;
   is_public?: boolean;
 }
 
@@ -195,6 +197,11 @@ export async function POST(request: NextRequest) {
         string,
         unknown
       >,
+      ai_concierge_enabled:
+        typeof body.ai_concierge_enabled === "boolean"
+          ? body.ai_concierge_enabled
+          : false,
+      ai_context: body.ai_context?.trim().slice(0, 1000) || null,
       is_public: typeof body.is_public === "boolean" ? body.is_public : true,
     };
 

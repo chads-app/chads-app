@@ -278,6 +278,7 @@ export function SettingsClient({
   return (
     <PolarisShell
       activeNav="settings"
+      orgId={initialData.org.id}
       orgName={name || initialData.org.name}
       orgSlug={initialData.org.slug}
       planTier={initialData.org.planTier}
