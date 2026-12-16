@@ -26,9 +26,9 @@ export const AI_PRO_TRIAL_QUERIES = 5;
 export const AI_PRO_ADDON_MONTHLY_QUERIES = 500;
 export const AI_PRO_ADDON_PRICE_MXN = 149;
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
-const ESTIMATED_INPUT_USD_PER_M = 0.25;
-const ESTIMATED_OUTPUT_USD_PER_M = 1.5;
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+const ESTIMATED_INPUT_USD_PER_M = 0.3;
+const ESTIMATED_OUTPUT_USD_PER_M = 2.5;
 
 export interface ResolvedAiModel {
   model: LanguageModel;
