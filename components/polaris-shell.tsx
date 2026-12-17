@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Contact2,
   CreditCard,
   LayoutDashboard,
@@ -13,8 +15,6 @@ import {
   LogOut,
   Menu,
   Package,
-  PanelLeftClose,
-  PanelLeftOpen,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -52,15 +52,15 @@ export type PolarisNavKey =
 
 const DEFAULT_HEADER_TITLES: Record<PolarisNavKey, string> = {
   assistant: "Agente Chads",
-  profile: "Mi Perfil Digital",
+  profile: "Mi Perfil",
   "my-card": "Tarjetas NFC",
-  crm: "Mi actividad",
-  team: "Equipo B2B",
-  overview: "Atribución Omni Chad",
-  orders: "Pedidos & Envíos",
-  "admin-blog": "Blog SEO / GEO",
-  "admin-team": "Equipo Interno @chads.mx",
-  plans: "Planes Chads",
+  crm: "Contactos",
+  team: "Equipo",
+  overview: "Resumen Omni",
+  orders: "Pedidos",
+  "admin-blog": "Blog",
+  "admin-team": "Equipo @chads.mx",
+  plans: "Planes & IA",
   settings: "Configuración",
 };
 
@@ -84,13 +84,10 @@ export function PolarisShell({
   activeNav,
   orgId,
   orgName,
-  orgSlug,
   planTier = "omni",
   userEmail,
   mode,
   headerTitle,
-  headerMeta,
-  headerStatus = "Activo",
   children,
 }: PolarisShellProps) {
   const router = useRouter();
@@ -162,7 +159,6 @@ export function PolarisShell({
       Boolean(userEmail?.toLowerCase().endsWith("@chads.mx")));
 
   const resolvedTitle = headerTitle ?? DEFAULT_HEADER_TITLES[activeNav];
-  const resolvedMeta = headerMeta ?? orgSlug;
 
   const initials =
     orgName
@@ -204,60 +200,55 @@ export function PolarisShell({
         onClick={() => setMobileMenuOpen(false)}
         className={
           isActive
-            ? `relative flex items-center rounded-xl bg-[#FFF5F0] py-2.5 text-[13px] font-bold text-[#111111] ring-1 ring-[#FFD6C2] transition-all ${
-                collapsed ? "justify-center px-2" : "justify-between px-3"
+            ? `flex items-center rounded-xl bg-[#FF5500] py-2.5 text-[13px] font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.55)] transition-all ${
+                collapsed ? "justify-center px-2" : "justify-between px-3.5"
               }`
-            : `relative flex items-center rounded-xl py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#111111] ${
-                collapsed ? "justify-center px-2" : "justify-between px-3"
+            : `flex items-center rounded-xl py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-100/80 hover:text-[#111111] ${
+                collapsed ? "justify-center px-2" : "justify-between px-3.5"
               }`
         }
       >
-        <span className="flex items-center gap-2.5">
+        <span className="flex min-w-0 items-center gap-3">
           <Icon
             className={
               isActive
-                ? "h-4 w-4 shrink-0 text-[#FF5500]"
+                ? "h-4 w-4 shrink-0 text-white"
                 : "h-4 w-4 shrink-0 text-slate-400"
             }
           />
           {!collapsed ? <span className="truncate">{label}</span> : null}
         </span>
         {!collapsed && locked ? (
-          <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-        ) : null}
-        {isActive ? (
-          <span
-            aria-hidden="true"
-            className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#FF5500]"
+          <Lock
+            className={
+              isActive
+                ? "h-3.5 w-3.5 shrink-0 text-white/80"
+                : "h-3.5 w-3.5 shrink-0 text-slate-400"
+            }
           />
         ) : null}
       </Link>
     );
   }
 
-  function renderNavContent(collapsed: boolean) {
+  function renderNavContent(collapsed: boolean, isMobile = false) {
     return (
       <div className="flex h-full flex-col justify-between">
-        <div>
-          {/* Brand Row + Collapse Toggle */}
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {/* Clean Brand Header */}
           <div
-            className={`flex h-16 items-center border-b border-slate-200/80 ${
+            className={`flex h-16 items-center ${
               collapsed ? "justify-center px-2" : "justify-between px-4"
             }`}
           >
             {collapsed ? (
-              <button
-                type="button"
-                onClick={toggleSidebar}
-                title="Expandir menú"
-                aria-label="Expandir menú"
-                className="group relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-slate-100"
+              <Link
+                href={plan.defaultRoute}
+                title="Chads"
+                className="flex h-10 w-10 items-center justify-center rounded-xl transition-colors hover:bg-slate-100"
               >
-                <span className="group-hover:hidden">
-                  <ChadsLogo variant="mark" size="sm" tone="badge" />
-                </span>
-                <PanelLeftOpen className="hidden h-4 w-4 text-[#FF5500] group-hover:block" />
-              </button>
+                <ChadsLogo variant="mark" size="sm" tone="badge" />
+              </Link>
             ) : (
               <>
                 <Link
@@ -266,43 +257,29 @@ export function PolarisShell({
                   className="flex min-w-0 items-center gap-2"
                 >
                   <ChadsLogo variant="lockup" size="sm" />
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#111111] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF5500]" />
-                    {plan.shortName}
-                  </span>
+                  {isDevHost ? (
+                    <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-amber-800">
+                      DEV
+                    </span>
+                  ) : null}
                 </Link>
 
-                {/* Desktop Collapse Button */}
-                <button
-                  type="button"
-                  onClick={toggleSidebar}
-                  title="Minimizar menú"
-                  aria-label="Minimizar menú"
-                  className="hidden rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#111111] lg:inline-flex"
-                >
-                  <PanelLeftClose className="h-4 w-4" />
-                </button>
-
-                {/* Mobile Close Button */}
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
-                  aria-label="Cerrar menú"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                {isMobile ? (
+                  <button
+                    type="button"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-[#111111]"
+                    aria-label="Cerrar menú"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                ) : null}
               </>
             )}
           </div>
 
-          {/* Clean Minimal Navigation */}
-          <nav className={`space-y-1 py-4 ${collapsed ? "px-2" : "px-3"}`}>
-            {!collapsed ? (
-              <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">
-                Tu espacio
-              </p>
-            ) : null}
+          {/* Flat Clean Navigation */}
+          <nav className={`space-y-1 pb-4 pt-1 ${collapsed ? "px-2" : "px-3"}`}>
             {navItem(
               {
                 key: "assistant",
@@ -335,110 +312,50 @@ export function PolarisShell({
               {
                 key: "crm",
                 href: "/dashboard/crm",
-                label: "Mi actividad",
+                label: "Contactos",
                 Icon: Contact2,
                 locked: !canCrm,
               },
               collapsed
             )}
 
-            {canTeams || planTier === "teams" || planTier === "omni" ? (
-              <>
-                <div className="my-3 border-t border-slate-100" />
-                {!collapsed ? (
-                  <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.14em] text-slate-400">
-                    Equipos &amp; Retail
-                  </p>
-                ) : null}
-                {navItem(
+            {canTeams || planTier === "teams" || planTier === "omni"
+              ? navItem(
                   {
                     key: "team",
                     href: "/dashboard/team",
-                    label: "Equipo B2B",
+                    label: "Equipo",
                     Icon: Users,
                     locked: !canTeams,
                   },
                   collapsed
-                )}
-              </>
-            ) : null}
+                )
+              : null}
 
-            {canOmni || planTier === "omni" ? (
-              <>
-                {navItem(
+            {canOmni || planTier === "omni"
+              ? navItem(
                   {
                     key: "overview",
                     href: "/dashboard",
-                    label: "Atribución Omni",
+                    label: "Resumen Omni",
                     Icon: LayoutDashboard,
                     locked: !canOmni,
                   },
                   collapsed
-                )}
-                {canDev ? (
-                  <Link
-                    href="/dashboard/cards"
-                    title={collapsed ? "$ chads dev" : undefined}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center rounded-xl py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-[#111111] ${
-                      collapsed ? "justify-center px-2" : "justify-between px-3"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Terminal className="h-4 w-4 shrink-0 text-[#FF5500]" />
-                      {!collapsed ? (
-                        <span className="font-mono text-xs font-bold">
-                          $ chads dev
-                        </span>
-                      ) : null}
-                    </span>
-                    {!collapsed ? (
-                      <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
-                    ) : null}
-                  </Link>
-                ) : null}
-              </>
-            ) : null}
+                )
+              : null}
 
-            {isAdminView ? (
-              <>
-                <div className="my-3 border-t border-slate-100" />
-                {!collapsed ? (
-                  <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.14em] text-[#FF5500]">
-                    Back Office
-                  </p>
-                ) : null}
-                {navItem(
-                  {
-                    key: "orders",
-                    href: "/admin/orders",
-                    label: "Pedidos & Envíos",
-                    Icon: Package,
-                  },
-                  collapsed
-                )}
-                {navItem(
-                  {
-                    key: "admin-blog",
-                    href: "/admin/blog",
-                    label: "Blog SEO / GEO",
-                    Icon: BookOpen,
-                  },
-                  collapsed
-                )}
-                {navItem(
-                  {
-                    key: "admin-team",
-                    href: "/admin/team",
-                    label: "Equipo @chads.mx",
-                    Icon: ShieldCheck,
-                  },
-                  collapsed
-                )}
-              </>
-            ) : null}
+            <div className="my-2.5 border-t border-slate-100" />
 
-            <div className="my-3 border-t border-slate-100" />
+            {navItem(
+              {
+                key: "plans",
+                href: "/dashboard/plans",
+                label: "Planes & IA",
+                Icon: ShoppingBag,
+              },
+              collapsed
+            )}
             {navItem(
               {
                 key: "settings",
@@ -448,85 +365,147 @@ export function PolarisShell({
               },
               collapsed
             )}
+
+            {canDev && (canOmni || planTier === "omni") ? (
+              <Link
+                href="/dashboard/cards"
+                title={collapsed ? "$ chads dev" : undefined}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`flex items-center rounded-xl py-2.5 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-100/80 hover:text-[#111111] ${
+                  collapsed ? "justify-center px-2" : "justify-between px-3.5"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <Terminal className="h-4 w-4 shrink-0 text-slate-400" />
+                  {!collapsed ? (
+                    <span className="font-mono text-xs font-semibold">
+                      $ chads dev
+                    </span>
+                  ) : null}
+                </span>
+                {!collapsed ? (
+                  <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
+                ) : null}
+              </Link>
+            ) : null}
+
+            {isAdminView ? (
+              <>
+                <div className="my-2.5 border-t border-slate-100" />
+                {navItem(
+                  {
+                    key: "orders",
+                    href: "/admin/orders",
+                    label: "Pedidos",
+                    Icon: Package,
+                  },
+                  collapsed
+                )}
+                {navItem(
+                  {
+                    key: "admin-blog",
+                    href: "/admin/blog",
+                    label: "Blog SEO",
+                    Icon: BookOpen,
+                  },
+                  collapsed
+                )}
+                {navItem(
+                  {
+                    key: "admin-team",
+                    href: "/admin/team",
+                    label: "Equipo Chads",
+                    Icon: ShieldCheck,
+                  },
+                  collapsed
+                )}
+              </>
+            ) : null}
           </nav>
         </div>
 
-        {/* Minimal Chads Action Footer */}
-        <div
-          className={`space-y-2 border-t border-slate-200/80 ${
-            collapsed ? "p-2" : "p-3"
-          }`}
-        >
-          <Link
-            href={
-              isDemoSession
-                ? `/demo/acquire?plan=${planTier}`
-                : `/store?plan=${planTier === "free" ? "solo" : planTier}`
-            }
-            title={
-              collapsed
-                ? isDemoSession
-                  ? "Simular adquisición NFC"
-                  : "Pedir tarjetas NFC"
-                : undefined
-            }
-            onClick={() => setMobileMenuOpen(false)}
-            className={`flex items-center rounded-xl border border-slate-200 bg-[#F8FAFC] py-2 text-[12px] font-bold text-[#111111] transition-colors hover:border-slate-300 hover:bg-slate-100 ${
-              collapsed ? "justify-center px-2" : "justify-between px-3"
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              <ShoppingBag className="h-3.5 w-3.5 shrink-0 text-[#FF5500]" />
-              {!collapsed ? (
-                <span>
-                  {isDemoSession
-                    ? "Simular adquisición NFC"
-                    : "Pedir tarjetas NFC"}
-                </span>
+        {/* Clean Bottom User / Plan Card */}
+        <div className={`border-t border-slate-100 ${collapsed ? "p-2" : "p-3"}`}>
+          {collapsed ? (
+            <div className="flex flex-col items-center gap-2">
+              <div
+                title={orgName}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#111111] text-[11px] font-black text-white"
+              >
+                {initials}
+              </div>
+              {mode === "live" ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  title="Cerrar sesión"
+                  aria-label="Cerrar sesión"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#111111]"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
               ) : null}
-            </span>
-            {!collapsed ? (
-              <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
-            ) : null}
-          </Link>
+            </div>
+          ) : (
+            <div className="rounded-xl bg-[#F8FAFC] p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#111111] text-[11px] font-black text-white">
+                    {initials}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-[12.5px] font-bold text-[#111111]">
+                      {orgName}
+                    </p>
+                    <p className="truncate text-[10.5px] font-semibold uppercase tracking-wide text-slate-400">
+                      Plan {plan.shortName}
+                    </p>
+                  </div>
+                </div>
+                {mode === "live" ? (
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    title="Cerrar sesión"
+                    aria-label="Cerrar sesión"
+                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white hover:text-[#111111] disabled:opacity-50"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                  </button>
+                ) : null}
+              </div>
 
-          <Link
-            href="/dashboard/plans"
-            title={collapsed ? `Plan ${plan.shortName} · Mejorar` : undefined}
-            onClick={() => setMobileMenuOpen(false)}
-            className={
-              activeNav === "plans"
-                ? `flex items-center rounded-xl bg-[#FF5500] py-2.5 text-[12px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.6)] ${
-                    collapsed ? "justify-center px-2" : "justify-between px-3"
-                  }`
-                : `flex items-center rounded-xl bg-[#111111] py-2.5 text-[12px] font-bold text-white transition-colors hover:bg-black ${
-                    collapsed ? "justify-center px-2" : "justify-between px-3"
-                  }`
-            }
-          >
-            <span className="flex items-center gap-2">
-              <Sparkles
-                className={
-                  activeNav === "plans"
-                    ? "h-3.5 w-3.5 shrink-0 text-white"
-                    : "h-3.5 w-3.5 shrink-0 text-[#FF5500]"
-                }
-              />
-              {!collapsed ? (
-                <span>Plan {plan.shortName} · Mejorar</span>
-              ) : null}
-            </span>
-            {!collapsed ? (
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-75" />
-            ) : null}
-          </Link>
+              <div className="mt-2.5 grid grid-cols-2 gap-1 rounded-lg bg-slate-200/60 p-0.5">
+                <Link
+                  href={
+                    isDemoSession
+                      ? `/demo/acquire?plan=${planTier}`
+                      : `/store?plan=${planTier === "free" ? "solo" : planTier}`
+                  }
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-md bg-white px-2 py-1 text-center text-[11px] font-bold text-[#111111] shadow-2xs transition-colors hover:text-[#FF5500]"
+                >
+                  Pedir NFC
+                </Link>
+                <Link
+                  href="/dashboard/plans"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-md px-2 py-1 text-center text-[11px] font-semibold text-slate-600 transition-colors hover:text-[#111111]"
+                >
+                  Mejorar
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="bg-blueprint-subtle flex min-h-screen flex-col font-lato text-[#111111]">
+    <div className="flex min-h-screen flex-col bg-[#F4F6FA] font-lato text-[#111111]">
       {/* Demo Product Switcher Banner (only in demo environment / demo@chads.mx) */}
       <div className="sticky top-0 z-40">
         <DemoSwitcherBanner
@@ -546,14 +525,29 @@ export function PolarisShell({
       ) : null}
 
       <div className="flex flex-1">
-        {/* Desktop Crisp-White Left Sidebar (collapsible to icon rail) */}
-        <aside
-          className={`hidden shrink-0 border-r border-slate-200/80 bg-white transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-screen ${
-            sidebarCollapsed ? "w-[72px]" : "w-[244px]"
+        {/* Desktop Floating Rounded White Sidebar */}
+        <div
+          className={`hidden shrink-0 transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-screen lg:p-3 lg:pr-0 ${
+            sidebarCollapsed ? "w-[80px]" : "w-[238px]"
           }`}
         >
-          {renderNavContent(sidebarCollapsed)}
-        </aside>
+          <aside className="relative h-full rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              title={sidebarCollapsed ? "Expandir menú" : "Minimizar menú"}
+              aria-label={sidebarCollapsed ? "Expandir menú" : "Minimizar menú"}
+              className="absolute -right-3 top-5 z-20 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-xs transition-colors hover:border-slate-300 hover:text-[#111111]"
+            >
+              {sidebarCollapsed ? (
+                <ChevronRight className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronLeft className="h-3.5 w-3.5" />
+              )}
+            </button>
+            {renderNavContent(sidebarCollapsed, false)}
+          </aside>
+        </div>
 
         {/* Mobile Slide-Over Sidebar */}
         {mobileMenuOpen ? (
@@ -563,102 +557,49 @@ export function PolarisShell({
               onClick={() => setMobileMenuOpen(false)}
             />
             <aside className="relative z-10 w-64 max-w-[82vw] border-r border-slate-200 bg-white shadow-2xl">
-              {renderNavContent(false)}
+              {renderNavContent(false, true)}
             </aside>
           </div>
         ) : null}
 
-        {/* Right Main Column */}
+        {/* Main Content Column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Ultra-Clean Contextual Top Header Bar */}
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md sm:px-8">
+          {/* Mobile-only compact header (Desktop stays completely clean like reference) */}
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md lg:hidden">
             <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
                 aria-label="Abrir menú"
               >
                 <Menu className="h-5 w-5" />
               </button>
-
-              {sidebarCollapsed ? (
-                <button
-                  type="button"
-                  onClick={toggleSidebar}
-                  title="Expandir menú lateral"
-                  aria-label="Expandir menú lateral"
-                  className="hidden rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#111111] lg:inline-flex"
-                >
-                  <PanelLeftOpen className="h-4 w-4" />
-                </button>
-              ) : null}
-
               <span className="truncate text-[15px] font-black tracking-[-0.02em] text-[#111111]">
                 {resolvedTitle}
               </span>
-
-              {resolvedMeta ? (
-                <>
-                  <span className="hidden text-slate-300 sm:inline">·</span>
-                  <span className="hidden truncate font-mono text-[12px] text-slate-500 sm:inline">
-                    {resolvedMeta}
-                  </span>
-                </>
-              ) : null}
-
               {isDevHost ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10.5px] font-black uppercase tracking-wider text-amber-800 ring-1 ring-amber-300">
-                  PRUEBAS · DEV
+                <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[9.5px] font-black uppercase text-amber-800">
+                  DEV
                 </span>
-              ) : null}
-
-              {headerStatus ? (
-                <>
-                  <span className="hidden text-slate-300 md:inline">·</span>
-                  <span className="hidden items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/70 md:inline-flex">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    {headerStatus}
-                  </span>
-                </>
               ) : null}
             </div>
-
-            {/* Right Agentic Command Bar + User Avatar + Org Name + Clean Salir */}
-            <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-              {mode === "live" && orgId ? (
-                <AgenticCommandBar orgId={orgId} />
-              ) : null}
-
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111111] text-[11px] font-black text-white ring-2 ring-[#FF5500]/20">
-                  {initials}
-                </div>
-                <span className="hidden text-[13px] font-bold text-[#111111] sm:inline">
-                  {orgName}
-                </span>
-              </div>
-
-              {mode === "live" ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-bold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-[#111111] disabled:opacity-60"
-                >
-                  <LogOut className="h-3.5 w-3.5 sm:hidden" />
-                  <span>{loggingOut ? "..." : "Salir"}</span>
-                </button>
-              ) : null}
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111111] text-[11px] font-black text-white">
+              {initials}
             </div>
           </header>
 
           {/* Main Workspace Canvas */}
-          <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
+          <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-5 sm:px-7 sm:py-6">
             {children}
           </main>
         </div>
       </div>
+
+      {/* Floating Bottom-Right Agentic Quick Button */}
+      {mode === "live" && orgId ? (
+        <AgenticCommandBar orgId={orgId} variant="fab" />
+      ) : null}
     </div>
   );
 }

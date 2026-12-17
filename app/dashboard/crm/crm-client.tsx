@@ -10,6 +10,7 @@ import {
   Check,
   CheckCircle2,
   CheckSquare,
+  ChevronRight,
   Circle,
   Clock,
   Columns3,
@@ -249,8 +250,9 @@ export function CrmClient({
     useState<CrmActivityRow[]>(initialActivities);
   const [bookings] = useState<ProfileBookingRow[]>(initialBookings);
 
-  // View state: Feed (HubSpot) | Contactos (Lista) | Pipeline (Kanban)
-  const [viewMode, setViewMode] = useState<"feed" | "list" | "pipeline">("feed");
+  // View state: Lista (default) | Tablero (Pipeline) | Actividad (Feed)
+  const [viewMode, setViewMode] = useState<"feed" | "list" | "pipeline">("list");
+  const [showPendingBar, setShowPendingBar] = useState(false);
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState<"all" | CrmLeadStage>("all");
   const [activityTypeFilter, setActivityTypeFilter] = useState<
@@ -1067,94 +1069,53 @@ export function CrmClient({
       planTier={org.planTier}
       userEmail={userEmail}
       mode={mode}
-      headerTitle="Mi actividad"
-      headerMeta={`${leads.length} contactos · ${kpis.totalActivities} registros`}
+      headerTitle="Contactos"
+      headerMeta={`${leads.length} registrados`}
       headerStatus="Activo"
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {toast ? (
-          <div className="fixed bottom-5 right-5 z-[90] inline-flex items-center gap-2 rounded-xl bg-[#111111] px-4 py-2.5 text-xs font-bold text-white shadow-xl">
+          <div className="fixed bottom-20 right-5 z-[90] inline-flex items-center gap-2 rounded-xl bg-[#111111] px-4 py-2.5 text-xs font-bold text-white shadow-xl">
             <Check className="h-4 w-4 text-[#FF5500]" />
             {toast}
           </div>
         ) : null}
 
-        {/* Header Row + 3 Views Switcher + Quick Create Buttons */}
+        {/* Row 1: Clean Eyebrow + H1 + 2 Right Actions */}
         <div
           data-tour="crm-pipeline"
-          className="flex flex-wrap items-end justify-between gap-3 rounded-2xl"
+          className="flex flex-wrap items-end justify-between gap-3"
         >
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-[#111111]">
-              Mi actividad
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Todos tus contactos, notas, llamadas, WhatsApp, correos, citas y
-              tareas en un solo lugar.
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+              Contactos · {leads.length} registrados
             </p>
+            <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
+              Contactos
+            </h1>
           </div>
 
           {unlocked ? (
             <div className="flex flex-wrap items-center gap-2">
-              {/* 3-View HubSpot Switcher */}
-              <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => setViewMode("feed")}
-                  className={
-                    viewMode === "feed"
-                      ? "inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-bold text-white"
-                      : "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#111111]"
-                  }
-                >
-                  <Activity className="h-3.5 w-3.5" />
-                  Actividad
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("list")}
-                  className={
-                    viewMode === "list"
-                      ? "inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-bold text-white"
-                      : "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#111111]"
-                  }
-                >
-                  <List className="h-3.5 w-3.5" />
-                  Contactos
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode("pipeline")}
-                  className={
-                    viewMode === "pipeline"
-                      ? "inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-bold text-white"
-                      : "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#111111]"
-                  }
-                >
-                  <Columns3 className="h-3.5 w-3.5" />
-                  Pipeline
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowNewActivityModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] shadow-xs transition-colors hover:border-[#FF5500] hover:text-[#FF5500]"
-              >
-                <Plus className="h-3.5 w-3.5 text-[#FF5500]" />
-                Registrar actividad
-              </button>
-
               {mode === "live" ? (
                 <button
                   type="button"
                   onClick={() => setShowAiCaptureModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#111111] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#334155]"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
                 >
                   <Sparkles className="h-3.5 w-3.5 text-[#FF5500]" />
                   Captura IA
                 </button>
-              ) : null}
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowNewActivityModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
+                >
+                  <Plus className="h-3.5 w-3.5 text-[#FF5500]" />
+                  Registrar actividad
+                </button>
+              )}
 
               <button
                 type="button"
@@ -1162,36 +1123,26 @@ export function CrmClient({
                   setLeadFormError(null);
                   setShowNewLeadModal(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-black text-white shadow-[0_10px_22px_-8px_rgba(255,85,0,0.7)] transition-all hover:bg-[#C2410C]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Nuevo contacto
-              </button>
-
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                title="Exportar contactos a CSV"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">CSV</span>
               </button>
             </div>
           ) : null}
         </div>
 
         {!unlocked ? (
-          <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-xs">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-10 text-center shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF5F0] text-[#FF5500]">
               <Lock className="h-6 w-6" />
             </div>
             <h2 className="mt-4 text-lg font-black text-[#111111]">
-              Desbloquea Mi actividad con Chad Solo, Teams u Omni
+              Desbloquea Contactos y CRM con Chad Solo, Teams u Omni
             </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
-              Registra notas, llamadas, WhatsApp, correos, citas y tareas tipo
-              HubSpot vinculadas a cada tarjeta NFC.
+            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+              Registra contactos, notas, llamadas, WhatsApp y citas vinculadas a
+              cada tarjeta NFC.
             </p>
             <Link
               href="/dashboard/plans"
@@ -1203,78 +1154,198 @@ export function CrmClient({
           </div>
         ) : (
           <>
-            {/* 4 Executive HubSpot-style KPI Cards */}
-            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Row 2: Search Bar + Segmented View Switcher + Compact Icon Buttons */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative min-w-[220px] flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar nombre, correo, empresa o etiqueta..."
+                  className="w-full rounded-xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-4 text-[13px] text-[#111111] shadow-2xs placeholder:text-slate-400 focus:border-[#FF5500] focus:outline-none"
+                />
+              </div>
+
+              <div className="inline-flex rounded-xl border border-slate-200/90 bg-white p-1 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  className={
+                    viewMode === "list"
+                      ? "inline-flex items-center gap-1.5 rounded-lg bg-[#FFF5F0] px-3 py-1.5 text-xs font-bold text-[#FF5500]"
+                      : "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#111111]"
+                  }
+                >
+                  <List className="h-3.5 w-3.5" />
+                  Lista
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("pipeline")}
+                  className={
+                    viewMode === "pipeline"
+                      ? "inline-flex items-center gap-1.5 rounded-lg bg-[#FFF5F0] px-3 py-1.5 text-xs font-bold text-[#FF5500]"
+                      : "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#111111]"
+                  }
+                >
+                  <Columns3 className="h-3.5 w-3.5" />
+                  Tablero
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("feed")}
+                  className={
+                    viewMode === "feed"
+                      ? "inline-flex items-center gap-1.5 rounded-lg bg-[#FFF5F0] px-3 py-1.5 text-xs font-bold text-[#FF5500]"
+                      : "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#111111]"
+                  }
+                >
+                  <Activity className="h-3.5 w-3.5" />
+                  Actividad
+                </button>
+              </div>
+
               <button
                 type="button"
-                onClick={() => setViewMode("list")}
-                className="rounded-2xl border border-slate-200/90 bg-white p-4 text-left shadow-xs transition-all hover:border-slate-300"
+                onClick={() => setShowNewActivityModal(true)}
+                title="Registrar actividad"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs transition-colors hover:border-slate-300 hover:text-[#111111]"
               >
-                <p className="text-xs font-semibold text-slate-500">
-                  Contactos totales
-                </p>
-                <p className="mt-1 text-2xl font-black text-[#111111]">
-                  {kpis.totalContacts}
-                </p>
-                <p className="mt-0.5 text-[11px] text-emerald-700 font-semibold">
-                  {kpis.wonCount} cerrado(s) / ganado(s)
-                </p>
+                <Plus className="h-4 w-4" />
               </button>
 
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                title="Exportar CSV"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs transition-colors hover:border-slate-300 hover:text-[#111111]"
+              >
+                <Download className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Row 3: Clickable 2-Line KPI Filter Cards Strip */}
+            <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
               <button
                 type="button"
                 onClick={() => {
-                  setViewMode("feed");
-                  setActivityTypeFilter("all");
+                  setStageFilter("all");
+                  if (viewMode === "feed") setViewMode("list");
                 }}
-                className="rounded-2xl border border-slate-200/90 bg-white p-4 text-left shadow-xs transition-all hover:border-slate-300"
+                className={`rounded-2xl border bg-white px-4 py-3.5 text-left transition-all ${
+                  stageFilter === "all" && viewMode !== "feed"
+                    ? "border-[#FF5500] ring-1 ring-[#FF5500]/20 shadow-xs"
+                    : "border-slate-200/80 hover:border-slate-300"
+                }`}
               >
-                <p className="text-xs font-semibold text-slate-500">
-                  Actividades registradas
+                <p
+                  className={`text-[12px] font-semibold ${
+                    stageFilter === "all" && viewMode !== "feed"
+                      ? "text-[#FF5500]"
+                      : "text-slate-500"
+                  }`}
+                >
+                  Contactos
                 </p>
-                <p className="mt-1 text-2xl font-black text-[#111111]">
-                  {kpis.totalActivities}
-                </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Notas, llamadas, citas y mensajes
+                <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
+                  {kpis.totalContacts.toLocaleString("es-MX")}
                 </p>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setViewMode("feed");
-                  setActivityTypeFilter("pending_tasks");
-                }}
-                className="rounded-2xl border border-slate-200/90 bg-white p-4 text-left shadow-xs transition-all hover:border-[#FF5500]"
-              >
-                <p className="text-xs font-semibold text-slate-500">
-                  Tareas pendientes
-                </p>
-                <p className="mt-1 text-2xl font-black text-[#FF5500]">
-                  {kpis.pendingTasks}
-                </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Clic para filtrar pendientes
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setViewMode("pipeline")}
-                className="rounded-2xl border border-slate-200/90 bg-white p-4 text-left shadow-xs transition-all hover:border-slate-300"
-              >
-                <p className="text-xs font-semibold text-slate-500">
-                  Pipeline estimado
-                </p>
-                <p className="mt-1 text-2xl font-black text-[#111111]">
-                  {formatMxn(kpis.pipelineValue)}
-                </p>
-                <p className="mt-0.5 truncate font-mono text-[11px] text-[#FF5500]">
-                  {profileUrl.replace(/^https?:\/\//, "")}
-                </p>
-              </button>
+              {STAGES.map((stage) => {
+                const count = leads.filter((l) => l.stage === stage.key).length;
+                const active = stageFilter === stage.key && viewMode !== "feed";
+                const shortLabel =
+                  stage.key === "won"
+                    ? "Ganados"
+                    : stage.key === "new"
+                      ? "Nuevos"
+                      : stage.key === "contacted"
+                        ? "Contactados"
+                        : stage.key === "lost"
+                          ? "Perdidos"
+                          : stage.label;
+                return (
+                  <button
+                    key={stage.key}
+                    type="button"
+                    onClick={() => {
+                      setStageFilter(stage.key);
+                      if (viewMode === "feed") setViewMode("list");
+                    }}
+                    className={`rounded-2xl border bg-white px-4 py-3.5 text-left transition-all ${
+                      active
+                        ? "border-[#FF5500] ring-1 ring-[#FF5500]/20 shadow-xs"
+                        : "border-slate-200/80 hover:border-slate-300"
+                    }`}
+                  >
+                    <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${stage.dotClass}`}
+                      />
+                      <span className="truncate">{shortLabel}</span>
+                    </p>
+                    <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
+                      {count.toLocaleString("es-MX")}
+                    </p>
+                  </button>
+                );
+              })}
             </section>
+
+            {/* Row 4: Collapsed 1-Line Summary Bar (Tasks + Pipeline + Public Link) */}
+            <div className="rounded-2xl border border-slate-200/80 bg-white">
+              <button
+                type="button"
+                onClick={() => setShowPendingBar((prev) => !prev)}
+                className="flex w-full items-center justify-between px-4 py-3 text-left text-[13px] transition-colors hover:bg-slate-50/70"
+              >
+                <span className="flex flex-wrap items-center gap-2 font-bold text-[#111111]">
+                  <span>Tareas pendientes ({kpis.pendingTasks})</span>
+                  <span className="text-slate-300">·</span>
+                  <span className="font-mono text-xs font-semibold text-slate-500">
+                    Pipeline {formatMxn(kpis.pipelineValue)}
+                  </span>
+                </span>
+                <span className="text-xs font-semibold text-slate-500">
+                  {showPendingBar ? "Ocultar" : "Mostrar"}
+                </span>
+              </button>
+
+              {showPendingBar ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span>
+                      Actividades totales:{" "}
+                      <strong className="text-[#111111]">
+                        {kpis.totalActivities}
+                      </strong>
+                    </span>
+                    <span className="text-slate-300">·</span>
+                    <a
+                      href={profileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono text-[#FF5500] hover:underline"
+                    >
+                      {profileUrl.replace(/^https?:\/\//, "")}
+                    </a>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setViewMode("feed");
+                      setActivityTypeFilter("pending_tasks");
+                      setShowPendingBar(false);
+                    }}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1 text-xs font-bold text-[#111111] hover:border-[#FF5500] hover:text-[#FF5500]"
+                  >
+                    Ver tareas en Actividad →
+                  </button>
+                </div>
+              ) : null}
+            </div>
 
             {/* VIEW 1: HUBSPOT-STYLE ACTIVITY FEED */}
             {viewMode === "feed" ? (
@@ -1454,57 +1525,17 @@ export function CrmClient({
 
             {/* VIEW 2: CONTACTS LIST (CLICK ANY ROW FOR HUBSPOT 360° DRAWER) */}
             {viewMode === "list" ? (
-              <section className="rounded-2xl border border-slate-200/90 bg-white shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
-                  <div className="relative w-full max-w-xs">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Buscar contacto, empresa, etiqueta..."
-                      className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] py-1.5 pl-8 pr-3 text-xs text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setStageFilter("all")}
-                      className={
-                        stageFilter === "all"
-                          ? "rounded-lg bg-[#111111] px-2.5 py-1 text-[11px] font-bold text-white"
-                          : "rounded-lg px-2.5 py-1 text-[11px] text-slate-600 hover:bg-slate-100"
-                      }
-                    >
-                      Todos
-                    </button>
-                    {STAGES.map((s) => (
-                      <button
-                        key={s.key}
-                        type="button"
-                        onClick={() => setStageFilter(s.key)}
-                        className={
-                          stageFilter === s.key
-                            ? "rounded-lg bg-[#111111] px-2.5 py-1 text-[11px] font-bold text-white"
-                            : "rounded-lg px-2.5 py-1 text-[11px] text-slate-600 hover:bg-slate-100"
-                        }
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
+              <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-left text-xs">
+                  <table className="w-full border-collapse text-left text-[13px]">
                     <thead>
-                      <tr className="border-b border-slate-100 bg-[#F8FAFC] text-[11px] font-bold text-slate-500">
-                        <th className="px-5 py-3">Contacto</th>
-                        <th className="px-4 py-3">Etapa</th>
-                        <th className="px-4 py-3">Actividades</th>
-                        <th className="px-4 py-3">Seguimiento</th>
-                        <th className="px-4 py-3">Valor</th>
-                        <th className="px-5 py-3 text-right">Acciones</th>
+                      <tr className="border-b border-slate-100 bg-white text-[11px] font-semibold text-slate-400">
+                        <th className="px-5 py-3.5">Contacto</th>
+                        <th className="px-4 py-3.5">Estatus</th>
+                        <th className="px-4 py-3.5">Actividades</th>
+                        <th className="px-4 py-3.5">Seguimiento</th>
+                        <th className="px-4 py-3.5">Valor</th>
+                        <th className="px-5 py-3.5 text-right">Acciones</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -1512,10 +1543,10 @@ export function CrmClient({
                         <tr>
                           <td
                             colSpan={6}
-                            className="px-5 py-10 text-center text-xs text-slate-500"
+                            className="px-5 py-12 text-center text-xs text-slate-400"
                           >
-                            No hay contactos todavía. Haz clic en &quot;Nuevo
-                            contacto&quot; para agregar el primero.
+                            No hay contactos en esta vista. Haz clic en &quot;+
+                            Nuevo contacto&quot; para agregar el primero.
                           </td>
                         </tr>
                       ) : (
@@ -1532,29 +1563,17 @@ export function CrmClient({
                             <tr
                               key={lead.id}
                               onClick={() => openContact360(lead)}
-                              className="cursor-pointer transition-colors hover:bg-[#FFF5F0]/40"
+                              className="cursor-pointer transition-colors hover:bg-slate-50/80"
                             >
                               <td className="px-5 py-3.5">
                                 <p className="font-bold text-[#111111]">
                                   {lead.full_name}
                                 </p>
-                                <p className="text-[11px] text-slate-500">
+                                <p className="text-[11.5px] text-slate-400">
                                   {[lead.company, lead.email]
                                     .filter(Boolean)
-                                    .join(" · ") || "Sin empresa"}
+                                    .join(" · ") || "Sin correo"}
                                 </p>
-                                {lead.tags && lead.tags.length > 0 ? (
-                                  <div className="mt-1 flex flex-wrap gap-1">
-                                    {lead.tags.slice(0, 3).map((tag) => (
-                                      <span
-                                        key={tag}
-                                        className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600"
-                                      >
-                                        {tag}
-                                      </span>
-                                    ))}
-                                  </div>
-                                ) : null}
                               </td>
                               <td
                                 className="px-4 py-3.5"
@@ -1577,18 +1596,15 @@ export function CrmClient({
                                   ))}
                                 </select>
                               </td>
-                              <td className="px-4 py-3.5">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
-                                  <Activity className="h-3 w-3 text-[#FF5500]" />
-                                  {actCount} reg.
-                                </span>
+                              <td className="px-4 py-3.5 text-xs text-slate-600">
+                                {actCount > 0 ? `${actCount} reg.` : "—"}
                               </td>
-                              <td className="px-4 py-3.5 text-[11px] text-slate-600">
+                              <td className="px-4 py-3.5 text-xs text-slate-500">
                                 {lead.next_followup_at
                                   ? formatDateTime(lead.next_followup_at)
                                   : "—"}
                               </td>
-                              <td className="px-4 py-3.5 font-mono font-bold text-[#111111]">
+                              <td className="px-4 py-3.5 font-mono text-xs font-bold text-[#111111]">
                                 {lead.deal_value
                                   ? formatMxn(Number(lead.deal_value))
                                   : "—"}
@@ -1597,32 +1613,33 @@ export function CrmClient({
                                 className="px-5 py-3.5 text-right"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <div className="inline-flex items-center gap-1.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => openContact360(lead)}
-                                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#111111] hover:border-[#FF5500] hover:text-[#FF5500]"
-                                  >
-                                    Ficha 360°
-                                  </button>
+                                <div className="inline-flex items-center gap-1">
                                   {waDigits ? (
                                     <a
                                       href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hola ${lead.full_name}, soy ${senderName}.`)}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="rounded-lg border border-slate-200 p-1.5 text-emerald-600 hover:bg-emerald-50"
+                                      className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-emerald-50 hover:text-emerald-600"
                                       title="WhatsApp"
                                     >
-                                      <MessageCircle className="h-3.5 w-3.5" />
+                                      <MessageCircle className="h-4 w-4" />
                                     </a>
                                   ) : null}
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteLead(lead.id)}
-                                    className="rounded-lg border border-slate-200 p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
                                     title="Eliminar"
                                   >
-                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <Trash2 className="h-4 w-4" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => openContact360(lead)}
+                                    className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-colors hover:border-[#FF5500] hover:text-[#FF5500]"
+                                    title="Abrir ficha 360°"
+                                  >
+                                    <ChevronRight className="h-4 w-4" />
                                   </button>
                                 </div>
                               </td>

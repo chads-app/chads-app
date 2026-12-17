@@ -86,7 +86,13 @@ const SUGGESTIONS = [
   "Crea un lead de Carlos Ruiz de Café Nómada, tel 5512345678",
 ];
 
-export function AgenticCommandBar({ orgId }: { orgId: string }) {
+export function AgenticCommandBar({
+  orgId,
+  variant = "pill",
+}: {
+  orgId: string;
+  variant?: "pill" | "fab";
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
@@ -224,18 +230,30 @@ export function AgenticCommandBar({ orgId }: { orgId: string }) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1.5 text-[12px] font-bold text-[#334155] transition-all hover:border-[#FF5500]/50 hover:bg-white hover:text-[#111111]"
-      >
-        <Sparkles className="h-3.5 w-3.5 text-[#FF5500]" />
-        <span className="hidden sm:inline">Configurar con IA…</span>
-        <span className="sm:hidden">IA</span>
-        <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 md:inline">
-          ⌘K
-        </kbd>
-      </button>
+      {variant === "fab" ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          title="Agente Chads (⌘K)"
+          aria-label="Abrir Agente Chads (⌘K)"
+          className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-[#FF5500] text-white shadow-[0_12px_28px_-6px_rgba(255,85,0,0.65)] transition-all hover:scale-105 hover:bg-[#C2410C]"
+        >
+          <Sparkles className="h-5 w-5" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-[#F8FAFC] px-3 py-1.5 text-[12px] font-bold text-[#334155] transition-all hover:border-[#FF5500]/50 hover:bg-white hover:text-[#111111]"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-[#FF5500]" />
+          <span className="hidden sm:inline">Configurar con IA…</span>
+          <span className="sm:hidden">IA</span>
+          <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 md:inline">
+            ⌘K
+          </kbd>
+        </button>
+      )}
 
       {open ? (
         <div

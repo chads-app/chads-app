@@ -288,25 +288,21 @@ export function ChadsAgentWorkspace({
       headerMeta="Centro operativo IA"
       headerStatus="Incluido"
     >
-      <div className="mx-auto max-w-4xl space-y-6">
-        {/* Top Transparency Strip: Included SaaS Config vs Paid Extra AI */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="mx-auto max-w-5xl space-y-4">
+        {/* Clean Eyebrow + H1 + Compact Quotas */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FFD6C2] bg-[#FFF5F0] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#C2410C]">
-              <Sparkles className="h-3 w-3 text-[#FF5500]" />
-              Centro Agéntico · Solo configuración de Chads
-            </span>
-            <h1 className="mt-2 text-2xl font-black tracking-[-0.03em] text-[#111111] sm:text-[28px]">
-              ¿Qué quieres configurar hoy en tu Chads?
-            </h1>
-            <p className="mt-1 text-[13.5px] text-[#334155]">
-              Opera tu perfil digital, tarjetas NFC, agenda y CRM en lenguaje natural. Sin menús complejos.
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+              Agente Chads · Configuración asistida
             </p>
+            <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
+              ¿Qué quieres configurar hoy?
+            </h1>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <div className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2 shadow-xs">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <div className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-2">
+              <p className="text-[10.5px] font-semibold text-slate-400">
                 Configuración SaaS
               </p>
               <p className="font-mono text-[13px] font-bold text-[#111111]">
@@ -319,9 +315,9 @@ export function ChadsAgentWorkspace({
 
             <Link
               href="/dashboard/plans#ai-pro"
-              className="rounded-2xl border border-slate-200 bg-white px-3.5 py-2 shadow-xs transition-colors hover:border-[#FF5500]"
+              className="rounded-xl border border-slate-200/80 bg-white px-3.5 py-2 transition-colors hover:border-[#FF5500]"
             >
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10.5px] font-semibold text-slate-400">
                 Consultas Extra IA
               </p>
               <p className="font-mono text-[13px] font-bold text-[#111111]">
@@ -335,11 +331,7 @@ export function ChadsAgentWorkspace({
         </div>
 
         {/* Central Agentic Command Card */}
-        <section className="relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-5 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.14)] sm:p-6">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#FF5500] via-[#FF7A33] to-transparent"
-          />
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="flex flex-col gap-2.5 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-2.5 focus-within:border-[#FF5500] focus-within:bg-white sm:flex-row sm:items-center">

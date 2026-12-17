@@ -617,126 +617,113 @@ export function ProfileEditorClient({
       headerMeta={`${idDomain}/u/${cleanHandle}`}
       headerStatus="Activo"
     >
-      <div className="space-y-6">
-        {/* Clean Heading Row */}
+      <div className="space-y-4">
+        {/* Row 1: Clean Eyebrow + H1 + 2 Right Buttons */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-polaris-ink">
-              Mi Perfil Digital
-            </h1>
-            <p className="mt-1 text-sm text-polaris-muted">
-              Tu tarjeta digital lista para compartir en un clic.
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">
+              Perfil · {idDomain}/u/{cleanHandle}
             </p>
+            <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
+              Mi Perfil
+            </h1>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-polaris-border bg-white px-3 py-1.5 text-xs text-polaris-muted shadow-polaris">
-              <Eye className="h-3.5 w-3.5 text-chads-accent" />
-              <strong className="font-semibold text-polaris-ink">
-                {viewsCount}
-              </strong>{" "}
-              vistas
-              <span className="text-polaris-borderStrong">·</span>
-              <strong className="font-semibold text-polaris-ink">
-                {vcardDownloads}
-              </strong>{" "}
-              contactos
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowSignatureModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-polaris-border bg-white px-3 py-1.5 text-xs font-medium text-polaris-ink shadow-polaris transition-colors hover:bg-polaris-surfaceHover"
-            >
-              <Code2 className="h-3.5 w-3.5 text-polaris-muted" />
-              Firma de correo
-            </button>
-          </div>
-        </div>
-
-        {/* Agentic AI Autofill Card — visible right at the top */}
-        {mode === "live" ? (
-          <AiProfileAutofillCard orgId={org.id} onApply={applyAiAutofill} />
-        ) : null}
-
-        {/* ACCIONES RÁPIDAS — 4-Card Strip matching mockup */}
-        <section className="space-y-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-polaris-muted">
-            Acciones rápidas
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {/* 1. Copiar enlace */}
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleCopyUrl}
-              className="flex items-center justify-between gap-2 rounded-2xl border border-polaris-border bg-white px-4 py-3 text-left shadow-polaris transition-colors hover:border-polaris-borderStrong"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6] text-polaris-ink">
-                  <Link2 className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-polaris-ink">
-                    Copiar enlace
-                  </p>
-                  <p className="truncate text-[11px] text-polaris-muted">
-                    {idDomain}/u/{cleanHandle}
-                  </p>
-                </div>
-              </div>
               {copiedLink ? (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-polaris-successBg px-2 py-0.5 text-[11px] font-medium text-polaris-successInk">
-                  <Check className="h-3 w-3" />
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
                   Copiado
-                </span>
+                </>
               ) : (
-                <Copy className="h-3.5 w-3.5 shrink-0 text-polaris-subtle" />
+                <>
+                  <Link2 className="h-3.5 w-3.5 text-slate-500" />
+                  Copiar liga
+                </>
               )}
             </button>
 
-            {/* 2. Descargar Código QR */}
-            <button
-              type="button"
-              onClick={() => setShowQrModal(true)}
-              className="flex items-center gap-3 rounded-2xl border border-polaris-border bg-white px-4 py-3 text-left shadow-polaris transition-colors hover:border-polaris-borderStrong"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6] text-polaris-ink">
-                <QrCode className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-semibold text-polaris-ink">
-                Descargar Código QR
-              </span>
-            </button>
-
-            {/* 3. Highlighted Warm Peach Card: Ver página en vivo ↗ */}
             <a
               href={publicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 rounded-2xl border border-polaris-peachBorder bg-polaris-peachBg px-4 py-3 text-left shadow-polaris transition-colors hover:bg-[#FFE9D6]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-chads-accent/15 text-[#D95200]">
-                <Eye className="h-4 w-4" />
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A3412]">
-                Ver página en vivo
-                <ExternalLink className="h-3.5 w-3.5" />
-              </span>
-            </a>
-
-            {/* 4. Guardar Contacto (.vcf) */}
-            <a
-              href={vcardHref}
-              className="flex items-center gap-3 rounded-2xl border border-polaris-border bg-white px-4 py-3 text-left shadow-polaris transition-colors hover:border-polaris-borderStrong"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6] text-polaris-ink">
-                <Download className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-semibold text-polaris-ink">
-                Guardar Contacto (.vcf)
-              </span>
+              Ver en vivo
+              <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>
+        </div>
+
+        {/* Row 2: Clean 4-Card 2-Line Metrics & Quick Tools Strip */}
+        <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          <div className="rounded-2xl border border-[#FF5500] bg-white px-4 py-3.5 ring-1 ring-[#FF5500]/15">
+            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#FF5500]">
+              <span className="h-2 w-2 rounded-full bg-[#FF5500]" />
+              Vistas del perfil
+            </p>
+            <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
+              {viewsCount.toLocaleString("es-MX")}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
+            <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Contactos guardados
+            </p>
+            <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
+              {vcardDownloads.toLocaleString("es-MX")}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowQrModal(true)}
+            className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 text-left transition-colors hover:border-slate-300"
+          >
+            <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
+              <QrCode className="h-3.5 w-3.5 text-slate-400" />
+              Código QR
+            </p>
+            <p className="mt-1.5 text-[15px] font-bold text-[#111111]">
+              Descargar →
+            </p>
+          </button>
+
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
+            <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
+              <Code2 className="h-3.5 w-3.5 text-slate-400" />
+              Compartir
+            </p>
+            <div className="mt-1.5 flex items-center gap-3 text-[13px] font-bold">
+              <button
+                type="button"
+                onClick={() => setShowSignatureModal(true)}
+                className="text-[#111111] hover:text-[#FF5500]"
+              >
+                Firma
+              </button>
+              <span className="text-slate-200">|</span>
+              <a
+                href={vcardHref}
+                className="text-[#111111] hover:text-[#FF5500]"
+              >
+                vCard
+              </a>
+            </div>
+          </div>
         </section>
+
+        {/* Row 3: 1-Line Collapsible AI Autofill Bar */}
+        {mode === "live" ? (
+          <AiProfileAutofillCard orgId={org.id} onApply={applyAiAutofill} />
+        ) : null}
 
         {/* Main 2-Card Split matching mockup */}
         <div className="grid gap-6 lg:grid-cols-12">

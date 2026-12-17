@@ -489,81 +489,43 @@ export function TeamDashboardClient({
       headerMeta={`${cards.length} tarjetas · ${sellers.length} vendedores`}
       headerStatus="Flota activa"
     >
-      <div className="space-y-6">
-        {/* Header */}
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-polaris-ink">
-            Equipo B2B · Chad Teams
-          </h1>
-          <p className="mt-1 text-sm text-polaris-muted">
-            Gestiona tu flota NFC con reasignación en 1 clic por rotación,
-            vendedores con PIN, check-ins GPS en ferias y escáner OCR.
-          </p>
-        </div>
-
-        {/* ACCIONES RÁPIDAS Strip matching platform design */}
-        {unlocked ? (
-          <section data-tour="team-workspace" className="space-y-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-polaris-muted">
-              Acciones rápidas
+      <div className="space-y-4">
+        {/* Row 1: Clean Eyebrow + H1 + 2 Right Buttons */}
+        <div
+          data-tour="team-workspace"
+          className="flex flex-wrap items-end justify-between gap-3"
+        >
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+              Equipo · {cards.length} tarjetas · {sellers.length} vendedores
             </p>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <button
-                type="button"
-                onClick={() => setShowCardModal(true)}
-                className="flex items-center gap-3 rounded-2xl border border-polaris-border bg-white px-4 py-3 text-left shadow-polaris transition-colors hover:border-polaris-borderStrong"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6] text-polaris-ink">
-                  <Plus className="h-4 w-4" />
-                </span>
-                <span className="text-xs font-semibold text-polaris-ink">
-                  Nueva tarjeta NFC
-                </span>
-              </button>
+            <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
+              Equipo
+            </h1>
+          </div>
 
+          {unlocked ? (
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowSellerModal(true)}
-                className="flex items-center gap-3 rounded-2xl border border-polaris-border bg-white px-4 py-3 text-left shadow-polaris transition-colors hover:border-polaris-borderStrong"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6] text-polaris-ink">
-                  <Users className="h-4 w-4" />
-                </span>
-                <span className="text-xs font-semibold text-polaris-ink">
-                  Agregar vendedor
-                </span>
+                <Users className="h-3.5 w-3.5 text-slate-500" />
+                Agregar vendedor
               </button>
-
-              <a
-                href={`https://${idDomain}/c/${cards[0]?.tag_code ?? "demo"}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-2xl border border-polaris-peachBorder bg-polaris-peachBg px-4 py-3 text-left shadow-polaris transition-colors hover:bg-[#FFE9D6]"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-chads-accent/15 text-[#D95200]">
-                  <CreditCard className="h-4 w-4" />
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A3412]">
-                  Ver tarjeta B2B en vivo
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </span>
-              </a>
 
               <button
                 type="button"
-                onClick={handleExportSafeCsv}
-                className="flex items-center gap-3 rounded-2xl border border-polaris-border bg-white px-4 py-3 text-left shadow-polaris transition-colors hover:border-polaris-borderStrong"
+                onClick={() => setShowCardModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6] text-polaris-ink">
-                  <Download className="h-4 w-4" />
-                </span>
-                <span className="text-xs font-semibold text-polaris-ink">
-                  Exportar leads CSV
-                </span>
+                <Plus className="h-3.5 w-3.5" />
+                Nueva tarjeta NFC
               </button>
             </div>
-          </section>
-        ) : null}
+          ) : null}
+        </div>
 
         {toastMsg ? (
           <div className="rounded-xl border border-emerald-200 bg-polaris-successBg px-4 py-2.5 text-xs font-medium text-polaris-successInk">
@@ -572,21 +534,20 @@ export function TeamDashboardClient({
         ) : null}
 
         {!unlocked ? (
-          <div className="rounded-2xl border border-polaris-border bg-white p-8 text-center shadow-polaris">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-polaris-canvas text-polaris-muted ring-1 ring-polaris-border">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-10 text-center shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF5F0] text-[#FF5500]">
               <Lock className="h-5 w-5" />
             </div>
-            <h2 className="mt-4 text-base font-semibold text-polaris-ink">
+            <h2 className="mt-4 text-base font-black text-[#111111]">
               Disponible en Chad Teams y Omni Chad
             </h2>
-            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-polaris-muted">
+            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-500">
               Administra hasta 25 tarjetas físicas NFC con reasignación en 1
-              clic cuando rote un vendedor, Modo Expo para ferias, Check-in GPS
-              y escáner OCR de tarjetas de papel.
+              clic, Modo Expo para ferias, Check-in GPS y escáner OCR.
             </p>
             <Link
               href="/dashboard/plans"
-              className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-chads-accent px-4 py-2.5 text-xs font-semibold text-white hover:bg-chads-accentHover"
+              className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#C2410C]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Activar Chad Teams
@@ -594,82 +555,136 @@ export function TeamDashboardClient({
           </div>
         ) : (
           <>
-            {/* KPIs Strip */}
-            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border border-polaris-border bg-white p-4 shadow-polaris">
-                <p className="text-xs font-medium text-polaris-muted">
-                  Flota NFC activa
+            {/* Row 2: Search Bar + Compact Live Link + Export CSV */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative min-w-[220px] flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar tarjeta, vendedor, empresa o evento..."
+                  className="w-full rounded-xl border border-slate-200/90 bg-white py-2.5 pl-10 pr-4 text-[13px] text-[#111111] shadow-2xs placeholder:text-slate-400 focus:border-[#FF5500] focus:outline-none"
+                />
+              </div>
+
+              <a
+                href={`https://${idDomain}/c/${cards[0]?.tag_code ?? "demo"}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 text-xs font-semibold text-slate-600 shadow-2xs transition-colors hover:border-slate-300 hover:text-[#111111]"
+              >
+                <span>Ver tarjeta</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+
+              <button
+                type="button"
+                onClick={handleExportSafeCsv}
+                title="Exportar leads CSV"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-600 shadow-2xs transition-colors hover:border-slate-300 hover:text-[#111111]"
+              >
+                <Download className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Row 3: Clickable 2-Line KPI Filter Cards Strip (Switches Active Section) */}
+            <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+              <button
+                type="button"
+                onClick={() => setActiveTab("cards")}
+                className={`rounded-2xl border bg-white px-4 py-3.5 text-left transition-all ${
+                  activeTab === "cards"
+                    ? "border-[#FF5500] ring-1 ring-[#FF5500]/20 shadow-xs"
+                    : "border-slate-200/80 hover:border-slate-300"
+                }`}
+              >
+                <p
+                  className={`flex items-center gap-1.5 text-[12px] font-semibold ${
+                    activeTab === "cards" ? "text-[#FF5500]" : "text-slate-500"
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#FF5500]" />
+                  Tarjetas NFC
                 </p>
-                <p className="mt-1 text-2xl font-semibold text-polaris-ink">
-                  {cards.filter((c) => c.status === "active").length}{" "}
-                  <span className="text-sm font-normal text-polaris-muted">
+                <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
+                  {cards.filter((c) => c.status === "active").length}
+                  <span className="ml-1 text-sm font-normal text-slate-400">
                     / {cards.length}
                   </span>
                 </p>
-                <p className="mt-0.5 text-[11px] text-polaris-subtle">
-                  Reasignables en 1 clic
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("sellers")}
+                className={`rounded-2xl border bg-white px-4 py-3.5 text-left transition-all ${
+                  activeTab === "sellers"
+                    ? "border-[#FF5500] ring-1 ring-[#FF5500]/20 shadow-xs"
+                    : "border-slate-200/80 hover:border-slate-300"
+                }`}
+              >
+                <p
+                  className={`flex items-center gap-1.5 text-[12px] font-semibold ${
+                    activeTab === "sellers"
+                      ? "text-[#FF5500]"
+                      : "text-slate-500"
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Vendedores
                 </p>
-              </div>
-              <div className="rounded-xl border border-polaris-border bg-white p-4 shadow-polaris">
-                <p className="text-xs font-medium text-polaris-muted">
-                  Vendedores activos
-                </p>
-                <p className="mt-1 text-2xl font-semibold text-polaris-ink">
+                <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
                   {sellers.filter((s) => s.active).length}
                 </p>
-                <p className="mt-0.5 text-[11px] text-polaris-subtle">
-                  {sellers.filter((s) => s.has_pin).length} con PIN de campo
-                </p>
-              </div>
-              <div className="rounded-xl border border-polaris-border bg-white p-4 shadow-polaris">
-                <p className="text-xs font-medium text-polaris-muted">
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("leads")}
+                className={`rounded-2xl border bg-white px-4 py-3.5 text-left transition-all ${
+                  activeTab === "leads"
+                    ? "border-[#FF5500] ring-1 ring-[#FF5500]/20 shadow-xs"
+                    : "border-slate-200/80 hover:border-slate-300"
+                }`}
+              >
+                <p
+                  className={`flex items-center gap-1.5 text-[12px] font-semibold ${
+                    activeTab === "leads" ? "text-[#FF5500]" : "text-slate-500"
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full bg-sky-500" />
                   Leads capturados
                 </p>
-                <p className="mt-1 text-2xl font-semibold text-polaris-ink">
+                <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
                   {leads.length}
                 </p>
-                <p className="mt-0.5 text-[11px] text-polaris-subtle">
-                  NFC, Modo Expo y Escáner OCR
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("checkins")}
+                className={`rounded-2xl border bg-white px-4 py-3.5 text-left transition-all ${
+                  activeTab === "checkins"
+                    ? "border-[#FF5500] ring-1 ring-[#FF5500]/20 shadow-xs"
+                    : "border-slate-200/80 hover:border-slate-300"
+                }`}
+              >
+                <p
+                  className={`flex items-center gap-1.5 text-[12px] font-semibold ${
+                    activeTab === "checkins"
+                      ? "text-[#FF5500]"
+                      : "text-slate-500"
+                  }`}
+                >
+                  <span className="h-2 w-2 rounded-full bg-violet-500" />
+                  Check-ins ({distinctEvents.length} ev.)
                 </p>
-              </div>
-              <div className="rounded-xl border border-polaris-border bg-white p-4 shadow-polaris">
-                <p className="text-xs font-medium text-polaris-muted">
-                  Check-ins en eventos
-                </p>
-                <p className="mt-1 text-2xl font-semibold text-polaris-ink">
+                <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
                   {checkins.length}
                 </p>
-                <p className="mt-0.5 text-[11px] text-polaris-subtle">
-                  {distinctEvents.length} evento(s) registrados
-                </p>
-              </div>
+              </button>
             </section>
-
-            {/* Tabs */}
-            <div className="flex flex-wrap gap-1.5 border-b border-polaris-border pb-2">
-              {(
-                [
-                  { id: "cards", label: `Flota de Tarjetas (${cards.length})`, Icon: CreditCard },
-                  { id: "sellers", label: `Vendedores (${sellers.length})`, Icon: Users },
-                  { id: "leads", label: `Leads por Evento (${leads.length})`, Icon: MessageCircle },
-                  { id: "checkins", label: `Check-ins GPS (${checkins.length})`, Icon: MapPin },
-                ] as const
-              ).map(({ id, label, Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setActiveTab(id)}
-                  className={
-                    activeTab === id
-                      ? "inline-flex items-center gap-1.5 rounded-lg bg-polaris-ink px-3 py-2 text-xs font-semibold text-white"
-                      : "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-polaris-muted hover:bg-white hover:text-polaris-ink"
-                  }
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {label}
-                </button>
-              ))}
-            </div>
 
             {/* TAB 1: FLEET CARDS + 1-CLICK REASSIGNMENT */}
             {activeTab === "cards" ? (

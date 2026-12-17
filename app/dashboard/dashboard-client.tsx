@@ -3,20 +3,14 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Activity,
   ArrowUpRight,
   Check,
   Clock,
   Copy,
-  Info,
   Nfc,
   RefreshCw,
   Search,
-  ShieldCheck,
   Terminal,
-  TrendingUp,
-  Users,
-  Wallet,
 } from "lucide-react";
 import { PolarisShell } from "@/components/polaris-shell";
 import { hasPlanFeature } from "@/lib/plans/entitlements";
@@ -73,6 +67,7 @@ export function DashboardClient({
 }) {
   const [search, setSearch] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showTechBar, setShowTechBar] = useState(false);
 
   // Commercial card reads history state & filters (card, store, staff, search)
   const [taps, setTaps] = useState<TapLogEntry[]>(initialSnapshot.recentTaps);
@@ -207,212 +202,146 @@ export function DashboardClient({
           </div>
         </div>
       ) : (
-      <div className="space-y-6">
-        {/* Page Header */}
-        <div>
-          <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#FF5500]">
-            Omni Chad · Atribución en tiempo real
-          </p>
-          <h1 className="mt-1 text-[26px] font-black tracking-[-0.03em] text-[#111111]">
-            Atribución Phygital · {org.name}
-          </h1>
-          <p className="mt-1 text-[14px] text-slate-600">
-            Mide ingresos online atribuidos por tienda física, tarjeta NFC y
-            vendedor en Tiendanube y Shopify.
-          </p>
-        </div>
+      <div className="space-y-4">
+        {/* Row 1: Clean Eyebrow + H1 + 2 Right Buttons */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+              Resumen Omni · Ventana {org.attributionWindowDays}d · Comisión{" "}
+              {(org.commissionRate * 100).toFixed(0)}%
+            </p>
+            <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
+              Resumen
+            </h1>
+          </div>
 
-        {/* ACCIONES RÁPIDAS Strip */}
-        <section className="space-y-2.5">
-          <p className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">
-            Acciones rápidas
-          </p>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Link
-              href="/dashboard/cards"
-              className="flex items-center gap-3 rounded-2xl bg-[#111111] px-4 py-3 text-left text-white shadow-[0_12px_28px_-12px_rgba(17,17,17,0.45)] transition-colors hover:bg-black"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#FF5500]">
-                <Terminal className="h-4 w-4" />
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-white">
-                Abrir $ chads dev
-                <ArrowUpRight className="h-3.5 w-3.5 text-[#FF5500]" />
-              </span>
-            </Link>
-
+          <div className="flex flex-wrap items-center gap-2">
             <a
               href={`${idOrigin}/t/${initialSnapshot.rows[0]?.tagCode ?? "CHD-1001"}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 rounded-2xl border border-polaris-border bg-white px-4 py-3 text-left shadow-polaris transition-colors hover:border-polaris-borderStrong"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6] text-polaris-ink">
-                <Nfc className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-semibold text-polaris-ink">
-                Simular tap en tienda ↗
-              </span>
+              <Nfc className="h-3.5 w-3.5 text-[#FF5500]" />
+              Simular tap
+              <ArrowUpRight className="h-3.5 w-3.5 text-slate-400" />
             </a>
 
             <Link
-              href="/dashboard/cards?tab=logs"
-              className="flex items-center gap-3 rounded-2xl border border-polaris-border bg-white px-4 py-3 text-left shadow-polaris transition-colors hover:border-polaris-borderStrong"
+              href="/dashboard/cards"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#111111] px-4 py-2 font-mono text-xs font-bold text-white shadow-xs transition-colors hover:bg-black"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6] text-polaris-ink">
-                <Activity className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-semibold text-polaris-ink">
-                Logs técnicos NFC
-              </span>
+              <Terminal className="h-3.5 w-3.5 text-[#FF5500]" />
+              $ chads dev
             </Link>
-
-            <Link
-              href="/dashboard/settings"
-              className="flex items-center gap-3 rounded-2xl border border-polaris-border bg-white px-4 py-3 text-left shadow-polaris transition-colors hover:border-polaris-borderStrong"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F3F4F6] text-polaris-ink">
-                <ShieldCheck className="h-4 w-4" />
-              </span>
-              <span className="text-xs font-semibold text-polaris-ink">
-                Webhooks & Pixel
-              </span>
-            </Link>
-          </div>
-        </section>
-
-        {/* Subtle Callout pointing to $ chads dev */}
-        <div className="hidden items-start gap-3 rounded-2xl border border-polaris-infoBorder bg-polaris-infoBg px-4 py-3.5 text-xs text-polaris-ink">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-polaris-infoInk" />
-          <div className="space-y-1">
-            <p className="font-semibold text-polaris-ink">
-              Configura y prueba tus tarjetas NFC en tu Chads Dev Studio
-            </p>
-            <p className="leading-relaxed text-polaris-muted">
-              Los reportes ejecutivos, historial comercial y configuración general
-              viven en este portal. Para editar chips NFC, revisar logs técnicos
-              de antifraude o copiar el pixel,{" "}
-              <Link
-                href="/dashboard/cards"
-                className="font-medium text-polaris-infoInk underline decoration-polaris-infoInk/40 underline-offset-2 hover:decoration-polaris-infoInk"
-              >
-                abrir $ chads dev
-              </Link>
-              .
-            </p>
           </div>
         </div>
 
-        {/* 4 Executive KPI Cards */}
-        <section data-tour="omni-kpis" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-polaris-border bg-polaris-surface p-4 shadow-polaris">
-            <div className="flex items-center justify-between text-polaris-muted">
-              <span className="text-xs font-medium">Total Taps Físicos</span>
-              <Activity className="h-4 w-4 text-chads-accent" />
-            </div>
-            <p className="mt-2.5 text-2xl font-semibold tracking-tight text-polaris-ink">
+        {/* Row 2: Clean 4-Card 2-Line KPI Strip */}
+        <section
+          data-tour="omni-kpis"
+          className="grid grid-cols-2 gap-2.5 lg:grid-cols-4"
+        >
+          <div className="rounded-2xl border border-[#FF5500] bg-white px-4 py-3.5 ring-1 ring-[#FF5500]/15">
+            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#FF5500]">
+              <span className="h-2 w-2 rounded-full bg-[#FF5500]" />
+              Taps físicos
+            </p>
+            <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
               {kpis.totalTaps.toLocaleString("es-MX")}
             </p>
-            <p className="mt-1.5 flex items-center gap-1 text-[11px] text-polaris-muted">
-              <ShieldCheck className="h-3.5 w-3.5 text-polaris-successInk" />
-              {kpis.verifiedRatePct}% chips verificados ({kpis.verifiedTaps})
-            </p>
           </div>
 
-          <div className="rounded-xl border border-polaris-border bg-polaris-surface p-4 shadow-polaris">
-            <div className="flex items-center justify-between text-polaris-muted">
-              <span className="text-xs font-medium">Match Rate</span>
-              <Users className="h-4 w-4 text-chads-accent" />
-            </div>
-            <p className="mt-2.5 text-2xl font-semibold tracking-tight text-polaris-ink">
+          <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
+            <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
+              <span className="h-2 w-2 rounded-full bg-sky-500" />
+              Match Rate
+            </p>
+            <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
               {kpis.matchRatePct}%
             </p>
-            <p className="mt-1.5 text-[11px] text-polaris-muted">
-              {kpis.capturedIdentities} identidades (WA{" "}
-              {kpis.identityBreakdown.whatsappBridge} · Form{" "}
-              {kpis.identityBreakdown.webForm} · Pixel{" "}
-              {kpis.identityBreakdown.checkoutPixel})
-            </p>
           </div>
 
-          <div className="rounded-xl border border-polaris-border bg-polaris-surface p-4 shadow-polaris">
-            <div className="flex items-center justify-between text-polaris-muted">
-              <span className="text-xs font-medium">Ventas Atribuidas</span>
-              <Wallet className="h-4 w-4 text-chads-accent" />
-            </div>
-            <p className="mt-2.5 text-2xl font-semibold tracking-tight text-polaris-ink">
+          <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
+            <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Ventas atribuidas
+            </p>
+            <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
               {formatMxn(kpis.attributedRevenueMxn)}
             </p>
-            <p className="mt-1.5 text-[11px] text-polaris-muted">
-              {kpis.totalConversions} órdenes · promedio{" "}
-              {kpis.avgTimeToConvertHours}h a compra
-            </p>
           </div>
 
-          <div className="rounded-xl border border-polaris-border bg-polaris-surface p-4 shadow-polaris">
-            <div className="flex items-center justify-between text-polaris-muted">
-              <span className="text-xs font-medium">ROI Phygital</span>
-              <TrendingUp className="h-4 w-4 text-chads-accent" />
-            </div>
-            <p className="mt-2.5 text-2xl font-semibold tracking-tight text-polaris-ink">
+          <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
+            <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
+              <span className="h-2 w-2 rounded-full bg-amber-500" />
+              ROI Phygital
+            </p>
+            <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
               {kpis.phygitalRoiMultiple}x
             </p>
-            <p className="mt-1.5 text-[11px] text-polaris-muted">
-              Comisiones: {formatMxnExact(kpis.totalStaffCommissionMxn)}
-            </p>
           </div>
         </section>
 
-        {/* Quick Jump Cards */}
-        <section className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-polaris-border bg-polaris-surface p-5 shadow-polaris">
-            <h2 className="text-sm font-semibold text-polaris-ink">
-              Estudio técnico de Tarjetas NFC
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-polaris-muted">
-              Crea tarjetas NFC, cambia el cupón o cajero sin regrabar chips
-              físicos e inspecciona logs técnicos con verificación antifraude.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link
-                href="/dashboard/cards"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#161616] px-3.5 py-2 font-mono text-xs font-medium text-white transition-colors hover:bg-black"
-              >
-                <Terminal className="h-3.5 w-3.5 text-chads-accent" />
-                Abrir $ chads dev
-                <ArrowUpRight className="h-3.5 w-3.5 text-zinc-400" />
-              </Link>
-              <Link
-                href="/dashboard/cards?tab=logs"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-polaris-borderStrong bg-white px-3 py-2 text-xs font-medium text-polaris-ink hover:bg-polaris-canvas"
-              >
-                Ver log técnico
-              </Link>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-polaris-border bg-polaris-surface p-5 shadow-polaris">
-            <h2 className="text-sm font-semibold text-polaris-ink">
-              Branding al cliente y Webhooks
-            </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-polaris-muted">
-              Personaliza el color y logo de{" "}
-              <span className="font-mono text-polaris-ink">
-                {initialSnapshot.idDomain}/claim
+        {/* Row 3: Collapsed 1-Line Technical & Commissions Bar */}
+        <div className="rounded-2xl border border-slate-200/80 bg-white">
+          <button
+            type="button"
+            onClick={() => setShowTechBar((prev) => !prev)}
+            className="flex w-full items-center justify-between px-4 py-3 text-left text-[13px] transition-colors hover:bg-slate-50/70"
+          >
+            <span className="flex flex-wrap items-center gap-2 font-bold text-[#111111]">
+              <span>
+                Webhooks, logs NFC y comisiones (
+                {formatMxnExact(kpis.totalStaffCommissionMxn)})
               </span>
-              , ajusta tu tasa de comisión y prueba tu conexión HMAC con Shopify
-              o Tiendanube.
-            </p>
-            <div className="mt-4">
-              <Link
-                href="/dashboard/settings"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-polaris-borderStrong bg-white px-3.5 py-2 text-xs font-medium text-polaris-ink shadow-sm transition-colors hover:bg-polaris-canvas"
-              >
-                Gestionar configuración
-              </Link>
+            </span>
+            <span className="text-xs font-semibold text-slate-500">
+              {showTechBar ? "Ocultar" : "Mostrar"}
+            </span>
+          </button>
+
+          {showTechBar ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
+              <div className="flex flex-wrap items-center gap-3">
+                <span>
+                  Verificados:{" "}
+                  <strong className="text-[#111111]">
+                    {kpis.verifiedRatePct}% ({kpis.verifiedTaps})
+                  </strong>
+                </span>
+                <span className="text-slate-300">·</span>
+                <span>
+                  Identidades:{" "}
+                  <strong className="text-[#111111]">
+                    {kpis.capturedIdentities}
+                  </strong>
+                </span>
+                <span className="text-slate-300">·</span>
+                <span>
+                  Órdenes:{" "}
+                  <strong className="text-[#111111]">
+                    {kpis.totalConversions}
+                  </strong>
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/dashboard/cards?tab=logs"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-[#111111] hover:border-slate-300"
+                >
+                  Logs técnicos NFC
+                </Link>
+                <Link
+                  href="/dashboard/settings"
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1 font-semibold text-[#111111] hover:border-slate-300"
+                >
+                  Webhooks &amp; Pixel
+                </Link>
+              </div>
             </div>
-          </div>
-        </section>
+          ) : null}
+        </div>
 
         {/* Commercial Card Reads History (Shopify Partners "Historial más reciente" style) */}
         <section

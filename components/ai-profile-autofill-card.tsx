@@ -3,8 +3,6 @@
 import { useState, type ChangeEvent } from "react";
 import {
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Globe,
   Image as ImageIcon,
   Loader2,
@@ -105,34 +103,23 @@ export function AiProfileAutofillCard({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#FFD6C2] bg-gradient-to-br from-[#FFF5F0] via-white to-white shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50/70"
       >
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#111111] text-[#FF5500]">
-            <Sparkles className="h-4 w-4" />
-          </span>
-          <div>
-            <p className="text-[13.5px] font-black text-[#111111]">
-              Autocompletar tu perfil en 10 segundos con IA
-            </p>
-            <p className="text-[12px] text-[#334155]">
-              Pega tu web, escribe 2 líneas o sube foto de tu tarjeta actual.
-            </p>
-          </div>
-        </div>
-        {expanded ? (
-          <ChevronUp className="h-4 w-4 shrink-0 text-slate-500" />
-        ) : (
-          <ChevronDown className="h-4 w-4 shrink-0 text-[#FF5500]" />
-        )}
+        <span className="flex items-center gap-2 text-[13px] font-bold text-[#111111]">
+          <Sparkles className="h-4 w-4 shrink-0 text-[#FF5500]" />
+          Autocompletar perfil con IA
+        </span>
+        <span className="text-xs font-semibold text-slate-500">
+          {expanded ? "Ocultar" : "Mostrar"}
+        </span>
       </button>
 
       {expanded ? (
-        <div className="space-y-3 border-t border-[#FFD6C2]/60 px-4 pb-4 pt-3">
+        <div className="space-y-3 border-t border-slate-100 px-4 pb-4 pt-3">
           <div className="flex flex-wrap gap-1.5">
             {(
               [
