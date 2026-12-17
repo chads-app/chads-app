@@ -428,6 +428,26 @@ export type NfcTagRow = {
   created_at: string;
 };
 
+export type NfcFactoryInventoryStatus = "unclaimed" | "claimed" | "revoked";
+
+export type NfcFactoryInventoryRow = {
+  id: string;
+  tag_code: string;
+  activation_pin: string;
+  batch_label: string;
+  device_type: NfcDeviceType;
+  card_finish: NfcCardFinish;
+  plan_tier: "solo" | "teams" | "omni";
+  status: NfcFactoryInventoryStatus;
+  order_id: string | null;
+  claimed_org_id: string | null;
+  claimed_by_user_id: string | null;
+  claimed_tag_id: string | null;
+  claimed_at: string | null;
+  created_by_email: string | null;
+  created_at: string;
+};
+
 export type TapEventRow = {
   id: string;
   tag_id: string;
@@ -655,6 +675,13 @@ export type Database = {
         Insert: Partial<AiUsageEventRow> &
           Pick<AiUsageEventRow, "org_id" | "feature" | "model">;
         Update: Partial<AiUsageEventRow>;
+        Relationships: [];
+      };
+      nfc_factory_inventory: {
+        Row: NfcFactoryInventoryRow;
+        Insert: Partial<NfcFactoryInventoryRow> &
+          Pick<NfcFactoryInventoryRow, "tag_code" | "activation_pin">;
+        Update: Partial<NfcFactoryInventoryRow>;
         Relationships: [];
       };
     };

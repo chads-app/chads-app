@@ -100,6 +100,7 @@ export async function middleware(request: NextRequest) {
     host === idDomain &&
     (pathname.startsWith("/dashboard") ||
       pathname.startsWith("/admin") ||
+      pathname.startsWith("/activate") ||
       pathname.startsWith("/login") ||
       pathname.startsWith("/register") ||
       pathname.startsWith("/onboarding"))
@@ -114,6 +115,7 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/demo") ||
     pathname.startsWith("/admin") ||
+    pathname.startsWith("/activate") ||
     pathname.startsWith("/onboarding") ||
     pathname === "/login" ||
     pathname === "/register";

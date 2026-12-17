@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { generateActivationPin } from "@/lib/nfc/factory";
 import type { CartOrderItem } from "@/lib/commerce/catalog";
 import type { PlanTier } from "@/lib/plans/entitlements";
 
@@ -71,6 +72,9 @@ export async function provisionPaidStoreOrder(orderId: string): Promise<{
     generatedCodes.push(`${prefix}-${suffix}`);
   }
 
+  let linkedTagIdsByCode = new Map<string, string>();
+  let claimedOrgId: string | null = null;
+
   // If org_id is associated, upgrade plan_tier and create live tag records
   if (order.org_id) {
     const { data: org } = await supabase
@@ -80,6 +84,7 @@ export async function provisionPaidStoreOrder(orderId: string): Promise<{
       .maybeSingle();
 
     if (org) {
+      claimedOrgId = org.id;
       const currentTier = (org.plan_tier as PlanTier) || "free";
       const targetTier = (order.plan_tier as PlanTier) || "solo";
       if (PLAN_RANK[targetTier] > PLAN_RANK[currentTier]) {
@@ -119,23 +124,54 @@ export async function provisionPaidStoreOrder(orderId: string): Promise<{
         if (storeId) {
           const firstItem = items[0];
           const idDomain = process.env.NEXT_PUBLIC_ID_DOMAIN ?? "id.chads.mx";
-          await supabase.from("nfc_tags").insert(
-            generatedCodes.map((code) => ({
-              tag_code: code,
-              org_id: org.id,
-              store_id: storeId!,
-              staff_name: firstItem?.printedName || order.customer_name,
-              flow_mode: "direct_redirect" as const,
-              destination_url: `https://${idDomain}/u/${org.slug}?src=nfc`,
-              device_type: firstItem?.deviceType || "card",
-              card_finish: firstItem?.cardFinish || "matte_black",
-              is_active: true,
-            }))
-          );
+          const { data: insertedTags } = await supabase
+            .from("nfc_tags")
+            .insert(
+              generatedCodes.map((code) => ({
+                tag_code: code,
+                org_id: org.id,
+                store_id: storeId!,
+                staff_name: firstItem?.printedName || order.customer_name,
+                flow_mode: "direct_redirect" as const,
+                destination_url: `https://${idDomain}/u/${org.slug}?src=nfc`,
+                device_type: firstItem?.deviceType || "card",
+                card_finish: firstItem?.cardFinish || "matte_black",
+                is_active: true,
+              }))
+            )
+            .select("id, tag_code");
+          if (insertedTags) {
+            linkedTagIdsByCode = new Map(
+              insertedTags.map((t) => [t.tag_code, t.id])
+            );
+          }
         }
       }
     }
   }
+
+  // Register every issued physical card in factory inventory with its 6-char activation PIN
+  const firstItem = items[0];
+  const factoryPlanTier: "solo" | "teams" | "omni" =
+    order.plan_tier === "teams" || order.plan_tier === "omni"
+      ? order.plan_tier
+      : "solo";
+  await supabase.from("nfc_factory_inventory").insert(
+    generatedCodes.map((code) => ({
+      tag_code: code,
+      activation_pin: generateActivationPin(),
+      batch_label: order.order_number,
+      device_type: firstItem?.deviceType || "card",
+      card_finish: firstItem?.cardFinish || "matte_black",
+      plan_tier: factoryPlanTier,
+      status: claimedOrgId ? ("claimed" as const) : ("unclaimed" as const),
+      order_id: order.id,
+      claimed_org_id: claimedOrgId,
+      claimed_tag_id: linkedTagIdsByCode.get(code) ?? null,
+      claimed_at: claimedOrgId ? new Date().toISOString() : null,
+      created_by_email: "store-auto@chads.mx",
+    }))
+  );
 
   await supabase
     .from("store_orders")

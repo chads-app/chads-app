@@ -45,6 +45,7 @@ export type PolarisNavKey =
   | "crm"
   | "team"
   | "orders"
+  | "admin-inventory"
   | "admin-blog"
   | "admin-team"
   | "plans"
@@ -58,6 +59,7 @@ const DEFAULT_HEADER_TITLES: Record<PolarisNavKey, string> = {
   team: "Equipo",
   overview: "Resumen Omni",
   orders: "Pedidos",
+  "admin-inventory": "Inventario NFC",
   "admin-blog": "Blog",
   "admin-team": "Equipo @chads.mx",
   plans: "Planes & IA",
@@ -154,6 +156,7 @@ export function PolarisShell({
   const isAdminView =
     !isDemoSession &&
     (activeNav === "orders" ||
+      activeNav === "admin-inventory" ||
       activeNav === "admin-blog" ||
       activeNav === "admin-team" ||
       Boolean(userEmail?.toLowerCase().endsWith("@chads.mx")));
@@ -398,6 +401,15 @@ export function PolarisShell({
                     href: "/admin/orders",
                     label: "Pedidos",
                     Icon: Package,
+                  },
+                  collapsed
+                )}
+                {navItem(
+                  {
+                    key: "admin-inventory",
+                    href: "/admin/inventory",
+                    label: "Inventario NFC",
+                    Icon: CreditCard,
                   },
                   collapsed
                 )}

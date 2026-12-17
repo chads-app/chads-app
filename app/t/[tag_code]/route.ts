@@ -44,6 +44,7 @@ interface ResolvedTagPayload {
     is_active: boolean;
   } | null;
   teamCardCode: string | null;
+  factoryStatus: "unclaimed" | "revoked" | null;
 }
 
 async function fetchTagFromDb(tagCode: string): Promise<ResolvedTagPayload> {
@@ -63,7 +64,7 @@ async function fetchTagFromDb(tagCode: string): Promise<ResolvedTagPayload> {
   }
 
   if (tag) {
-    return { tag, teamCardCode: null };
+    return { tag, teamCardCode: null, factoryStatus: null };
   }
 
   const { data: teamCard } = await supabase
@@ -73,9 +74,29 @@ async function fetchTagFromDb(tagCode: string): Promise<ResolvedTagPayload> {
     .eq("status", "active")
     .maybeSingle();
 
+  if (teamCard?.tag_code) {
+    return {
+      tag: null,
+      teamCardCode: teamCard.tag_code,
+      factoryStatus: null,
+    };
+  }
+
+  const { data: factoryCard } = await supabase
+    .from("nfc_factory_inventory")
+    .select("status")
+    .eq("tag_code", tagCode)
+    .maybeSingle();
+
+  const factoryStatus =
+    factoryCard?.status === "unclaimed" || factoryCard?.status === "revoked"
+      ? factoryCard.status
+      : null;
+
   return {
     tag: null,
-    teamCardCode: teamCard?.tag_code ?? null,
+    teamCardCode: null,
+    factoryStatus,
   };
 }
 
@@ -135,7 +156,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       );
     }
 
-    const { tag, teamCardCode } = resolved;
+    const { tag, teamCardCode, factoryStatus } = resolved;
 
     if (!tag) {
       if (teamCardCode) {
@@ -146,6 +167,34 @@ export async function GET(request: NextRequest, context: RouteContext) {
         }
         metric("nfc.tap", 1, { outcome: "team_card_redirect" });
         return NextResponse.redirect(teamUrl.toString(), { status: 302 });
+      }
+
+      if (factoryStatus === "unclaimed") {
+        const reqUrl = new URL(request.url);
+        const appDomain = process.env.NEXT_PUBLIC_APP_DOMAIN;
+        const activateOrigin =
+          reqUrl.hostname === "localhost" || reqUrl.hostname === "127.0.0.1"
+            ? reqUrl.origin
+            : appDomain
+              ? `https://${appDomain}`
+              : reqUrl.origin;
+        const activateUrl = new URL(
+          `/activate/${encodeURIComponent(tagCode)}`,
+          activateOrigin
+        );
+        metric("nfc.tap", 1, { outcome: "factory_unclaimed_redirect" });
+        return NextResponse.redirect(activateUrl.toString(), {
+          status: 302,
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
+
+      if (factoryStatus === "revoked") {
+        metric("nfc.tap", 1, { outcome: "factory_revoked" });
+        return NextResponse.json(
+          { error: "Esta tarjeta Chads fue desactivada.", tag_code: tagCode },
+          { status: 410, headers: { "Cache-Control": "no-store" } }
+        );
       }
 
       metric("nfc.tap", 1, { outcome: "not_found" });

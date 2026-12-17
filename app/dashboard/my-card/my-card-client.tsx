@@ -4,21 +4,17 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   Activity,
-  BookOpen,
-  Check,
-  Copy,
   CreditCard,
   ExternalLink,
   KeyRound,
   Link2,
-  Lock,
   MessageCircle,
   Nfc,
   QrCode,
   Save,
   ShieldCheck,
+  ShoppingBag,
   Smartphone,
-  Sparkles,
   Sticker,
   UserPlus,
   X,
@@ -203,14 +199,13 @@ export function MyCardClient({
   const [isActive, setIsActive] = useState(initialCard?.isActive ?? true);
 
   const [activating, setActivating] = useState(false);
+  const [claimCodeInput, setClaimCodeInput] = useState("");
+  const [claimPinInput, setClaimPinInput] = useState("");
   const [saving, setSaving] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
-  const [showGuideModal, setShowGuideModal] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const nfcUrl = card ? `https://${idDomain}/t/${card.tagCode}` : null;
   const finish = FINISH_STYLES[cardFinish];
   const maxBucket = Math.max(1, ...dailyBuckets.map((b) => b.count));
 
@@ -225,71 +220,66 @@ export function MyCardClient({
     return customUrl.trim() || null;
   }
 
-  async function handleCopy() {
-    if (!nfcUrl) return;
-    try {
-      await navigator.clipboard.writeText(nfcUrl);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // ignore
-    }
-  }
-
-  async function handleActivateCard() {
+  async function handleClaimOfficialCard(e: FormEvent) {
+    e.preventDefault();
     setError(null);
     setMessage(null);
     setActivating(true);
 
     try {
-      const res = await fetch("/api/solo/card", {
+      const res = await fetch("/api/nfc/claim", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           org_id: org.id,
-          profile_id: profileId ?? undefined,
-          destination_url: profileUrl,
-          label_name: labelName.trim() || org.name,
-          device_type: deviceType,
-          card_finish: cardFinish,
+          tag_code: claimCodeInput.trim().toUpperCase(),
+          activation_pin: claimPinInput.trim().toUpperCase(),
         }),
       });
 
       const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
         error?: string;
-        tag?: {
+        card?: {
           id: string;
-          tag_code: string;
-          destination_url: string;
-          staff_name: string | null;
-          device_type?: NfcDeviceType;
-          card_finish?: NfcCardFinish;
-          is_active: boolean;
+          tagCode: string;
+          labelName: string;
+          destinationUrl: string;
+          deviceType: NfcDeviceType;
+          cardFinish: NfcCardFinish;
+          isActive: boolean;
+          totalTaps: number;
         };
       };
 
-      if (!res.ok || !payload.tag) {
-        setError(payload.error ?? "No se pudo activar tu dispositivo NFC.");
+      if (!res.ok || !payload.card) {
+        setError(
+          payload.error ??
+            "No se pudo activar tu tarjeta Chads. Verifica el código y PIN."
+        );
         return;
       }
 
       setCard({
-        tagId: payload.tag.id,
-        tagCode: payload.tag.tag_code,
-        labelName: payload.tag.staff_name ?? org.name,
-        destinationUrl: payload.tag.destination_url,
-        deviceType: payload.tag.device_type ?? deviceType,
-        cardFinish: payload.tag.card_finish ?? cardFinish,
-        isActive: payload.tag.is_active,
-        tapsCount: 0,
+        tagId: payload.card.id,
+        tagCode: payload.card.tagCode,
+        labelName: payload.card.labelName,
+        destinationUrl: payload.card.destinationUrl,
+        deviceType: payload.card.deviceType,
+        cardFinish: payload.card.cardFinish,
+        isActive: payload.card.isActive,
+        tapsCount: payload.card.totalTaps,
       });
-      setCustomUrl(payload.tag.destination_url);
-      setIsActive(payload.tag.is_active);
+      setDeviceType(payload.card.deviceType);
+      setCardFinish(payload.card.cardFinish);
+      setLabelName(payload.card.labelName);
+      setCustomUrl(payload.card.destinationUrl);
+      setIsActive(payload.card.isActive);
       setMessage(
-        "¡Dispositivo NFC activado! Ya puedes grabar esta URL en tu tarjeta, llavero o sticker."
+        "¡Tarjeta Chads oficial activada y vinculada! Ya puedes personalizar su destino."
       );
     } catch {
-      setError("Error de red al activar el dispositivo.");
+      setError("Error de red al activar tu tarjeta Chads.");
     } finally {
       setActivating(false);
     }
@@ -372,8 +362,8 @@ export function MyCardClient({
       userEmail={userEmail}
       mode={mode}
       headerTitle="Tarjetas NFC"
-      headerMeta={card ? `${idDomain}/t/${card.tagCode}` : "Dispositivo personal"}
-      headerStatus={card ? (isActive ? "Activa" : "Pausada") : "Pendiente"}
+      headerMeta={card ? `Serial ${card.tagCode}` : "Tarjeta oficial Chads"}
+      headerStatus={card ? (isActive ? "Activa" : "Pausada") : "Sin vincular"}
     >
       <div className="space-y-4">
         {/* Row 1: Clean Eyebrow + H1 + 2 Right Buttons */}
@@ -381,47 +371,46 @@ export function MyCardClient({
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">
               Tarjetas NFC ·{" "}
-              {card ? `${idDomain}/t/${card.tagCode}` : "Dispositivo personal"}
+              {card ? `Chip oficial ${card.tagCode}` : "Activación oficial"}
             </p>
             <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
               Tarjetas NFC
             </h1>
           </div>
 
-          {unlocked && card && nfcUrl ? (
+          {card ? (
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={handleCopy}
+                onClick={() => setShowQrModal(true)}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
               >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    Copiada
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 text-slate-500" />
-                    Copiar URL
-                  </>
-                )}
+                <QrCode className="h-3.5 w-3.5 text-slate-500" />
+                QR respaldo
               </button>
 
               <a
-                href={nfcUrl}
+                href={profileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
               >
-                Probar toque
+                Ver destino
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
-          ) : null}
+          ) : (
+            <Link
+              href="/store"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
+            >
+              <ShoppingBag className="h-3.5 w-3.5" />
+              Pedir tarjeta Chads
+            </Link>
+          )}
         </div>
 
-        {unlocked && card && nfcUrl ? (
+        {card ? (
           <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             <div className="rounded-2xl border border-[#FF5500] bg-white px-4 py-3.5 ring-1 ring-[#FF5500]/15">
               <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#FF5500]">
@@ -439,11 +428,21 @@ export function MyCardClient({
 
             <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
               <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
-                <span className="h-2 w-2 rounded-full bg-[#111111]" />
-                Código NFC
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                Serial oficial
               </p>
               <p className="mt-1.5 truncate font-mono text-[16px] font-bold leading-none text-[#111111]">
                 {card.tagCode}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
+              <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
+                <span className="h-2 w-2 rounded-full bg-sky-500" />
+                Escaneos totales
+              </p>
+              <p className="mt-1.5 text-[24px] font-bold leading-none text-[#111111]">
+                {card.tapsCount.toLocaleString("es-MX")}
               </p>
             </div>
 
@@ -460,103 +459,85 @@ export function MyCardClient({
                 Ver código →
               </p>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setShowGuideModal(true)}
-              className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 text-left transition-colors hover:border-slate-300"
-            >
-              <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
-                <BookOpen className="h-3.5 w-3.5 text-slate-400" />
-                Grabado NFC
-              </p>
-              <p className="mt-1.5 text-[15px] font-bold text-[#111111]">
-                Ver guía →
-              </p>
-            </button>
           </section>
         ) : null}
 
-        {!unlocked ? (
-          <div className="rounded-2xl border border-polaris-border bg-white p-8 text-center shadow-polaris">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-polaris-canvas text-polaris-muted ring-1 ring-polaris-border">
-              <Lock className="h-5 w-5" />
+        {!card ? (
+          <div className="mx-auto max-w-xl rounded-2xl border border-slate-200/80 bg-white p-7 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FFF5F0] text-[#FF5500]">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-black text-[#111111]">
+                  Activa tu tarjeta física oficial Chads
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Ingresa el serial y el PIN de 6 dígitos que vienen en el
+                  empaque de tu tarjeta Chads.
+                </p>
+              </div>
             </div>
-            <h2 className="mt-4 text-base font-semibold text-polaris-ink">
-              Activa tu tarjeta o llavero NFC con Chad Solo
-            </h2>
-            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-polaris-muted">
-              Tu plan actual (Chad Free) incluye tu perfil digital compartible.
-              Actualiza a Chad Solo para vincular 1 tarjeta, llavero o sticker
-              NFC físico y desbloquear tu Mini CRM de seguimiento.
-            </p>
-            <Link
-              href="/dashboard/plans"
-              className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-chads-accent px-4 py-2.5 text-xs font-semibold text-white hover:bg-chads-accentHover"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Ver plan Chad Solo
-            </Link>
-          </div>
-        ) : !card ? (
-          <div className="rounded-2xl border border-polaris-border bg-white p-8 text-center shadow-polaris">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-chads-accent/10 text-chads-accent">
-              <Nfc className="h-6 w-6" />
-            </div>
-            <h2 className="mt-4 text-base font-semibold text-polaris-ink">
-              Activa tu dispositivo NFC personal
-            </h2>
-            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-polaris-muted">
-              Elige el formato de tu dispositivo físico y genera el enlace único
-              para grabarlo en tu chip NFC apuntando directo a{" "}
-              <span className="font-mono text-polaris-ink">
-                {idDomain}/u/{profileHandle}
-              </span>
-              .
-            </p>
 
-            {/* Quick device picker before activation */}
-            <div className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-2">
-              {(
-                [
-                  { id: "card", label: "Tarjeta NFC", Icon: CreditCard },
-                  { id: "keychain", label: "Llavero NFC", Icon: KeyRound },
-                  { id: "sticker", label: "Sticker NFC", Icon: Sticker },
-                ] as const
-              ).map(({ id, label, Icon }) => (
+            <form onSubmit={handleClaimOfficialCard} className="mt-5 space-y-3.5">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-bold text-[#111111]">
+                    Código de tarjeta
+                  </label>
+                  <input
+                    type="text"
+                    value={claimCodeInput}
+                    onChange={(e) =>
+                      setClaimCodeInput(e.target.value.toUpperCase())
+                    }
+                    placeholder="Ej. SOLO-A1B2C3"
+                    required
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs font-bold uppercase text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#111111]">
+                    PIN de activación (6 dígitos)
+                  </label>
+                  <input
+                    type="text"
+                    value={claimPinInput}
+                    onChange={(e) =>
+                      setClaimPinInput(e.target.value.toUpperCase())
+                    }
+                    placeholder="Ej. K7P9M2"
+                    maxLength={10}
+                    required
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {error ? (
+                <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                  {error}
+                </p>
+              ) : null}
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <button
-                  key={id}
-                  type="button"
-                  onClick={() => setDeviceType(id)}
-                  className={
-                    deviceType === id
-                      ? "flex flex-col items-center gap-1.5 rounded-xl border-2 border-chads-accent bg-polaris-canvas p-3 text-xs font-semibold text-polaris-ink"
-                      : "flex flex-col items-center gap-1.5 rounded-xl border border-polaris-border bg-white p-3 text-xs text-polaris-muted hover:bg-polaris-canvas"
-                  }
+                  type="submit"
+                  disabled={activating}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-5 py-2.5 text-xs font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.65)] hover:bg-[#C2410C] disabled:opacity-60"
                 >
-                  <Icon className="h-4 w-4" />
-                  {label}
+                  <Nfc className="h-4 w-4" />
+                  {activating ? "Activando..." : "Activar mi tarjeta Chads"}
                 </button>
-              ))}
-            </div>
 
-            {error ? (
-              <p className="mx-auto mt-3 max-w-md rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
-                {error}
-              </p>
-            ) : null}
-
-            <button
-              type="button"
-              onClick={handleActivateCard}
-              disabled={activating}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-chads-accent px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-chads-accentHover disabled:opacity-60"
-            >
-              <Nfc className="h-4 w-4" />
-              {activating
-                ? "Activando dispositivo..."
-                : "Activar mi dispositivo NFC"}
-            </button>
+                <Link
+                  href="/store"
+                  className="text-xs font-bold text-slate-500 hover:text-[#FF5500]"
+                >
+                  ¿No tienes tarjeta? Pídela aquí →
+                </Link>
+              </div>
+            </form>
           </div>
         ) : (
           <>
@@ -768,45 +749,34 @@ export function MyCardClient({
                   </div>
                 </div>
 
-                {/* NFC Write URL Box */}
-                {nfcUrl ? (
-                  <div className="rounded-xl border border-polaris-border bg-white p-4 shadow-polaris">
-                    <p className="text-xs font-semibold text-polaris-ink">
-                      URL permanente de tu chip NFC
+                {/* Official Protected Chip Status Box (no raw /t/ URL exposed) */}
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
+                      <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                      Chip oficial Chads protegido
                     </p>
-                    <p className="mt-1 break-all rounded-lg bg-polaris-canvas px-2.5 py-2 font-mono text-xs text-polaris-ink">
-                      {nfcUrl}
-                    </p>
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handleCopy}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-polaris-ink px-3 py-1.5 text-xs font-medium text-white hover:bg-black"
-                      >
-                        {copied ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-emerald-400" />
-                            Copiada
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            Copiar URL NFC
-                          </>
-                        )}
-                      </button>
-                      <a
-                        href={nfcUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-polaris-border px-3 py-1.5 text-xs font-medium text-polaris-ink hover:bg-polaris-canvas"
-                      >
-                        Probar toque
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </div>
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-[#111111]">
+                      {card.tagCode}
+                    </span>
                   </div>
-                ) : null}
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                    Tu chip viene pre-grabado y protegido de fábrica por Chads.
+                    Cualquier cambio de destino que guardes aquí se refleja al
+                    instante al acercar tu tarjeta.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <a
+                      href={profileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] hover:border-slate-300 hover:bg-slate-50"
+                    >
+                      Ver perfil destino
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
               </div>
 
               {/* Configuration Form */}
@@ -1135,18 +1105,17 @@ export function MyCardClient({
         )}
       </div>
 
-      {/* Backup QR Modal */}
-      {showQrModal && nfcUrl && card ? (
+      {/* Backup QR Modal (encodes public profile URL, never raw chip /t/ URL) */}
+      {showQrModal && card ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl border border-polaris-border bg-white p-5 shadow-2xl">
             <div className="mb-4 flex items-center justify-between border-b border-polaris-border pb-3">
               <div>
                 <h2 className="text-sm font-semibold text-polaris-ink">
-                  QR de respaldo de tu chip NFC
+                  QR de respaldo ({card.tagCode})
                 </h2>
                 <p className="text-[11px] text-polaris-muted">
-                  Úsalo cuando un celular no tenga NFC activo — cuenta igual en
-                  tus estadísticas.
+                  Compártelo cuando un celular no tenga NFC activo.
                 </p>
               </div>
               <button
@@ -1159,101 +1128,10 @@ export function MyCardClient({
             </div>
 
             <ProfileQrCard
-              url={nfcUrl}
-              handle={card.tagCode.toLowerCase()}
+              url={profileUrl}
+              handle={profileHandle}
               accentColor={org.brandColor}
             />
-          </div>
-        </div>
-      ) : null}
-
-      {/* NFC Encoding Guide Modal */}
-      {showGuideModal && nfcUrl ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-polaris-border bg-white p-5 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-polaris-border pb-3">
-              <h2 className="text-sm font-semibold text-polaris-ink">
-                Cómo grabar tu tarjeta o llavero NFC (1 minuto)
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowGuideModal(false)}
-                className="rounded-lg p-1 text-polaris-muted hover:bg-polaris-canvas"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <ol className="space-y-3 text-xs leading-relaxed text-polaris-muted">
-              <li className="flex gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chads-accent text-[11px] font-bold text-white">
-                  1
-                </span>
-                <span>
-                  Descarga gratis{" "}
-                  <strong className="text-polaris-ink">NFC Tools</strong> en
-                  iPhone (App Store) o Android (Google Play).
-                </span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chads-accent text-[11px] font-bold text-white">
-                  2
-                </span>
-                <span>
-                  Copia tu URL permanente de Chads:
-                  <span className="mt-1 block break-all rounded-md bg-polaris-canvas px-2.5 py-1.5 font-mono text-[11px] text-polaris-ink">
-                    {nfcUrl}
-                  </span>
-                </span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-chads-accent text-[11px] font-bold text-white">
-                  3
-                </span>
-                <span>
-                  Abre <strong className="text-polaris-ink">Escribir → Añadir registro → URL / URI</strong>,
-                  pega la URL y toca{" "}
-                  <strong className="text-polaris-ink">Escribir</strong>{" "}
-                  acercando tu tarjeta o llavero al lector NFC de tu teléfono.
-                </span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-bold text-white">
-                  ✓
-                </span>
-                <span>
-                  ¡Listo! Nunca tendrás que volver a grabarlo: cualquier cambio
-                  de modo o enlace desde Chads se refleja al instante.
-                </span>
-              </li>
-            </ol>
-
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-polaris-ink px-3.5 py-2 text-xs font-semibold text-white hover:bg-black"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    URL copiada
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    Copiar URL
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowGuideModal(false)}
-                className="rounded-lg border border-polaris-border px-3.5 py-2 text-xs font-medium text-polaris-ink hover:bg-polaris-canvas"
-              >
-                Entendido
-              </button>
-            </div>
           </div>
         </div>
       ) : null}
