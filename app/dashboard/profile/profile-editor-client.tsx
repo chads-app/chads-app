@@ -219,16 +219,18 @@ export function ProfileEditorClient({
       : []
   );
 
-  // Inline edit UI state
-  const [editingField, setEditingField] = useState<string | null>(null);
-  const [showColorPicker, setShowColorPicker] = useState(false);
+  // Clean single-fold editor tabs & preview state
+  const [editorTab, setEditorTab] = useState<"datos" | "enlaces" | "diseno">(
+    "datos"
+  );
+  const [showAiAutofill, setShowAiAutofill] = useState(false);
   const [previewDevice, setPreviewDevice] = useState<"mobile" | "tablet" | "web">(
     "mobile"
   );
   const [showAllPreviewTiles, setShowAllPreviewTiles] = useState(false);
   const [editingChannel, setEditingChannel] = useState<
     "phone" | "whatsapp" | "email" | "website" | "booking" | `social:${number}` | null
-  >(null);
+  >("phone");
 
   // Modals & status
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">(
@@ -617,23 +619,68 @@ export function ProfileEditorClient({
       headerMeta={`${idDomain}/u/${cleanHandle}`}
       headerStatus="Activo"
     >
-      <div className="space-y-4">
-        {/* Row 1: Clean Eyebrow + H1 + 2 Right Buttons */}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">
-              Perfil · {idDomain}/u/{cleanHandle}
-            </p>
-            <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
+      <div className="space-y-3">
+        {/* Single Compact Header Bar — Everything fits in 1 fold */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-[22px] font-black tracking-[-0.025em] text-[#111111]">
               Mi Perfil
             </h1>
+            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3 py-1 text-[11.5px] text-slate-500">
+              <span>
+                <strong className="font-bold text-[#111111]">
+                  {viewsCount}
+                </strong>{" "}
+                vistas
+              </span>
+              <span className="text-slate-300">·</span>
+              <span>
+                <strong className="font-bold text-[#111111]">
+                  {vcardDownloads}
+                </strong>{" "}
+                guardados
+              </span>
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {mode === "live" ? (
+              <button
+                type="button"
+                onClick={() => setShowAiAutofill((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                  showAiAutofill
+                    ? "border-[#FF5500] bg-[#FFF5F0] text-[#FF5500]"
+                    : "border-slate-200 bg-white text-[#111111] hover:border-slate-300"
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#FF5500]" />
+                Llenar con IA
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => setShowQrModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] transition-colors hover:border-slate-300"
+            >
+              <QrCode className="h-3.5 w-3.5 text-slate-500" />
+              QR
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowSignatureModal(true)}
+              className="hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] transition-colors hover:border-slate-300 sm:inline-flex"
+            >
+              <Code2 className="h-3.5 w-3.5 text-slate-500" />
+              Firma
+            </button>
+
             <button
               type="button"
               onClick={handleCopyUrl}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] transition-colors hover:border-slate-300"
             >
               {copiedLink ? (
                 <>
@@ -652,7 +699,7 @@ export function ProfileEditorClient({
               href={publicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_6px_16px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
             >
               Ver en vivo
               <ExternalLink className="h-3.5 w-3.5" />
@@ -660,416 +707,293 @@ export function ProfileEditorClient({
           </div>
         </div>
 
-        {/* Row 2: Clean 4-Card 2-Line Metrics & Quick Tools Strip */}
-        <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          <div className="rounded-2xl border border-[#FF5500] bg-white px-4 py-3.5 ring-1 ring-[#FF5500]/15">
-            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#FF5500]">
-              <span className="h-2 w-2 rounded-full bg-[#FF5500]" />
-              Vistas del perfil
-            </p>
-            <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
-              {viewsCount.toLocaleString("es-MX")}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
-            <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              Contactos guardados
-            </p>
-            <p className="mt-1.5 text-[24px] font-bold leading-none tracking-tight text-[#111111]">
-              {vcardDownloads.toLocaleString("es-MX")}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setShowQrModal(true)}
-            className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 text-left transition-colors hover:border-slate-300"
-          >
-            <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
-              <QrCode className="h-3.5 w-3.5 text-slate-400" />
-              Código QR
-            </p>
-            <p className="mt-1.5 text-[15px] font-bold text-[#111111]">
-              Descargar →
-            </p>
-          </button>
-
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
-            <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
-              <Code2 className="h-3.5 w-3.5 text-slate-400" />
-              Compartir
-            </p>
-            <div className="mt-1.5 flex items-center gap-3 text-[13px] font-bold">
-              <button
-                type="button"
-                onClick={() => setShowSignatureModal(true)}
-                className="text-[#111111] hover:text-[#FF5500]"
-              >
-                Firma
-              </button>
-              <span className="text-slate-200">|</span>
-              <a
-                href={vcardHref}
-                className="text-[#111111] hover:text-[#FF5500]"
-              >
-                vCard
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* Row 3: 1-Line Collapsible AI Autofill Bar */}
-        {mode === "live" ? (
+        {/* Collapsible AI Autofill (only expands when user clicks "Llenar con IA") */}
+        {mode === "live" && showAiAutofill ? (
           <AiProfileAutofillCard orgId={org.id} onApply={applyAiAutofill} />
         ) : null}
 
-        {/* Main 2-Card Split matching mockup */}
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* LEFT CARD: Información del Perfil */}
+        {/* Main 2-Column Single-Fold Workspace */}
+        <div className="grid items-stretch gap-4 lg:grid-cols-12">
+          {/* LEFT CARD: Tabbed Clean Profile Editor (Datos | Enlaces | Diseño) */}
           <section
             data-tour="profile-editor"
-            className="flex flex-col justify-between rounded-2xl border border-polaris-border bg-white p-6 shadow-polaris lg:col-span-7"
+            className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] lg:col-span-7"
           >
-            <div className="space-y-6">
-              <h2 className="text-base font-semibold text-polaris-ink">
-                Información del Perfil
-              </h2>
+            <div className="space-y-4">
+              {/* Tab Bar + Auto-Save Status */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="inline-flex rounded-xl bg-slate-100 p-1">
+                  {(
+                    [
+                      { id: "datos", label: "Datos" },
+                      { id: "enlaces", label: "Enlaces y Agenda" },
+                      { id: "diseno", label: "Diseño" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setEditorTab(tab.id)}
+                      className={
+                        editorTab === tab.id
+                          ? "rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#111111] shadow-2xs"
+                          : "rounded-lg px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-[#111111]"
+                      }
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5 text-[11.5px]">
+                  {saveState === "saving" ? (
+                    <span className="text-slate-400">Guardando…</span>
+                  ) : saveState === "error" ? (
+                    <button
+                      type="button"
+                      onClick={() => void persistProfile()}
+                      className="font-bold text-red-600 hover:underline"
+                    >
+                      Reintentar
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                      <Check className="h-3.5 w-3.5" />
+                      Guardado
+                    </span>
+                  )}
+                </div>
+              </div>
 
               {saveError ? (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
                   {saveError}
                 </div>
               ) : null}
 
-              {/* Avatar + Inline-Editable Identity Rows */}
-              <div className="flex flex-col gap-6 sm:flex-row">
-                {/* Circular Avatar + Editar foto */}
-                <div className="flex shrink-0 flex-col items-center">
-                  <div
-                    className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full text-2xl font-bold text-white ring-4 ring-[#F3F4F6]"
-                    style={{ backgroundColor: accentColor }}
-                  >
-                    {avatarUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={avatarUrl}
-                        alt={displayName}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      initials
-                    )}
-                  </div>
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handlePhotoUpload}
-                    className="sr-only"
-                  />
-
-                  <button
-                    type="button"
-                    disabled={uploadingPhoto}
-                    onClick={() => fileInputRef.current?.click()}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-polaris-border bg-white px-3 py-1.5 text-xs font-medium text-polaris-ink shadow-polaris hover:bg-polaris-surfaceHover disabled:opacity-60"
-                  >
-                    <Pencil className="h-3 w-3 text-polaris-muted" />
-                    {uploadingPhoto ? "Subiendo..." : "Editar foto"}
-                  </button>
-                </div>
-
-                {/* Inline-Editable Profile Rows */}
-                <div className="min-w-0 flex-1 divide-y divide-polaris-border/70">
-                  {/* Enlace */}
-                  <div className="flex items-center justify-between gap-3 py-2.5 first:pt-0">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-medium text-polaris-muted">
-                        Enlace
-                      </p>
-                      {editingField === "handle" ? (
-                        <div className="mt-1 flex items-center gap-1">
-                          <span className="text-xs text-polaris-muted">
-                            {idDomain}/u/
-                          </span>
-                          <input
-                            type="text"
-                            autoFocus
-                            value={handle}
-                            onChange={(e) => setHandle(e.target.value)}
-                            onBlur={() => setEditingField(null)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter") setEditingField(null);
-                            }}
-                            className="w-full rounded-lg border border-chads-accent px-2 py-1 text-sm text-polaris-ink focus:outline-none"
-                          />
-                        </div>
+              {/* TAB 1: DATOS (Direct clean inputs — fits effortlessly in 1 fold) */}
+              {editorTab === "datos" ? (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    <div
+                      className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full text-lg font-black text-white ring-4 ring-slate-100"
+                      style={{ backgroundColor: accentColor }}
+                    >
+                      {avatarUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={avatarUrl}
+                          alt={displayName}
+                          className="h-full w-full object-cover"
+                        />
                       ) : (
-                        <p className="truncate text-sm font-medium text-polaris-ink">
-                          {idDomain}/u/{cleanHandle}
-                        </p>
+                        initials
                       )}
                     </div>
+
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handlePhotoUpload}
+                      className="sr-only"
+                    />
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-[#111111]">
+                        {displayName || "Tu nombre"}
+                      </p>
+                      <p className="truncate font-mono text-[11px] text-slate-400">
+                        {idDomain}/u/{cleanHandle}
+                      </p>
+                    </div>
+
                     <button
                       type="button"
-                      onClick={() =>
-                        setEditingField(
-                          editingField === "handle" ? null : "handle"
-                        )
-                      }
-                      aria-label="Editar enlace"
-                      className="rounded-lg p-1.5 text-polaris-subtle hover:bg-polaris-canvas hover:text-polaris-ink"
+                      disabled={uploadingPhoto}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3 w-3 text-slate-400" />
+                      {uploadingPhoto ? "Subiendo…" : "Cambiar foto"}
                     </button>
                   </div>
 
-                  {/* Nombre completo */}
-                  <div className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-medium text-polaris-muted">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
                         Nombre completo
-                      </p>
-                      {editingField === "displayName" ? (
-                        <input
-                          type="text"
-                          autoFocus
-                          value={displayName}
-                          onChange={(e) => setDisplayName(e.target.value)}
-                          onBlur={() => setEditingField(null)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") setEditingField(null);
-                          }}
-                          className="mt-1 w-full rounded-lg border border-chads-accent px-2 py-1 text-sm text-polaris-ink focus:outline-none"
-                        />
-                      ) : (
-                        <p className="truncate text-sm font-medium text-polaris-ink">
-                          {displayName || "Tu nombre"}
-                        </p>
-                      )}
+                      </label>
+                      <input
+                        type="text"
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        placeholder="Tu nombre"
+                        className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
+                      />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditingField(
-                          editingField === "displayName" ? null : "displayName"
-                        )
-                      }
-                      aria-label="Editar nombre"
-                      className="rounded-lg p-1.5 text-polaris-subtle hover:bg-polaris-canvas hover:text-polaris-ink"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
 
-                  {/* Puesto */}
-                  <div className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-medium text-polaris-muted">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
                         Puesto
-                      </p>
-                      {editingField === "jobTitle" ? (
-                        <input
-                          type="text"
-                          autoFocus
-                          value={jobTitle}
-                          onChange={(e) => setJobTitle(e.target.value)}
-                          onBlur={() => setEditingField(null)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") setEditingField(null);
-                          }}
-                          className="mt-1 w-full rounded-lg border border-chads-accent px-2 py-1 text-sm text-polaris-ink focus:outline-none"
-                        />
-                      ) : (
-                        <p className="truncate text-sm font-medium text-polaris-ink">
-                          {jobTitle || "Añadir puesto"}
-                        </p>
-                      )}
+                      </label>
+                      <input
+                        type="text"
+                        value={jobTitle}
+                        onChange={(e) => setJobTitle(e.target.value)}
+                        placeholder="Ej. Director Comercial"
+                        className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
+                      />
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditingField(
-                          editingField === "jobTitle" ? null : "jobTitle"
-                        )
-                      }
-                      aria-label="Editar puesto"
-                      className="rounded-lg p-1.5 text-polaris-subtle hover:bg-polaris-canvas hover:text-polaris-ink"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
 
-                  {/* Empresa */}
-                  <div className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-medium text-polaris-muted">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
                         Empresa
-                      </p>
-                      {editingField === "companyName" ? (
+                      </label>
+                      <input
+                        type="text"
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        placeholder="Nombre de tu empresa"
+                        className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
+                        Tu enlace corto
+                      </label>
+                      <div className="flex items-center overflow-hidden rounded-xl border border-slate-200 bg-[#F8FAFC] focus-within:border-[#FF5500] focus-within:bg-white">
+                        <span className="pl-3 font-mono text-[11px] text-slate-400">
+                          /u/
+                        </span>
                         <input
                           type="text"
-                          autoFocus
-                          value={companyName}
-                          onChange={(e) => setCompanyName(e.target.value)}
-                          onBlur={() => setEditingField(null)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") setEditingField(null);
-                          }}
-                          className="mt-1 w-full rounded-lg border border-chads-accent px-2 py-1 text-sm text-polaris-ink focus:outline-none"
+                          value={handle}
+                          onChange={(e) => setHandle(e.target.value)}
+                          className="w-full bg-transparent py-2 pl-0.5 pr-3 font-mono text-xs font-bold text-[#111111] focus:outline-none"
                         />
-                      ) : (
-                        <p className="truncate text-sm font-medium text-polaris-ink">
-                          {companyName || "Añadir empresa"}
-                        </p>
-                      )}
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditingField(
-                          editingField === "companyName" ? null : "companyName"
-                        )
-                      }
-                      aria-label="Editar empresa"
-                      className="rounded-lg p-1.5 text-polaris-subtle hover:bg-polaris-canvas hover:text-polaris-ink"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
                   </div>
 
-                  {/* Bio */}
-                  <div className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-medium text-polaris-muted">
-                        Descripción corta
-                      </p>
-                      {editingField === "bio" ? (
-                        <textarea
-                          rows={2}
-                          autoFocus
-                          value={bio}
-                          onChange={(e) => setBio(e.target.value)}
-                          onBlur={() => setEditingField(null)}
-                          className="mt-1 w-full rounded-lg border border-chads-accent px-2 py-1 text-xs text-polaris-ink focus:outline-none"
+                  <div>
+                    <label className="mb-1 block text-[11px] font-bold text-slate-500">
+                      Descripción corta
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={bio}
+                      onChange={(e) => setBio(e.target.value)}
+                      placeholder="Agrega una breve presentación profesional..."
+                      className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
+                        WhatsApp
+                      </label>
+                      <input
+                        type="tel"
+                        value={whatsapp}
+                        onChange={(e) => setWhatsapp(e.target.value)}
+                        placeholder="+52 55 1234 5678"
+                        className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
+                        Correo público
+                      </label>
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="nombre@empresa.mx"
+                        className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* TAB 3: DISEÑO (Color, Tema, Portada) */}
+              {editorTab === "diseno" ? (
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+                    <p className="text-xs font-bold text-[#111111]">
+                      Color de acento
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+                      {ACCENT_SWATCHES.map((hex) => (
+                        <button
+                          key={hex}
+                          type="button"
+                          onClick={() => setAccentColor(hex)}
+                          aria-label={`Color ${hex}`}
+                          className={
+                            accentColor.toLowerCase() === hex.toLowerCase()
+                              ? "h-7 w-7 rounded-full ring-2 ring-[#FF5500] ring-offset-2"
+                              : "h-7 w-7 rounded-full ring-1 ring-black/10 hover:scale-105"
+                          }
+                          style={{ backgroundColor: hex }}
                         />
-                      ) : (
-                        <p className="line-clamp-2 text-xs text-polaris-muted">
-                          {bio || "Agrega una breve presentación profesional."}
-                        </p>
-                      )}
+                      ))}
+                      <input
+                        type="color"
+                        value={accentColor}
+                        onChange={(e) => setAccentColor(e.target.value)}
+                        className="h-7 w-7 cursor-pointer rounded-full border-0 bg-transparent p-0"
+                        title="Color personalizado"
+                      />
+                      <span className="ml-auto font-mono text-xs font-bold uppercase text-slate-500">
+                        {accentColor}
+                      </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditingField(editingField === "bio" ? null : "bio")
-                      }
-                      aria-label="Editar bio"
-                      className="rounded-lg p-1.5 text-polaris-subtle hover:bg-polaris-canvas hover:text-polaris-ink"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
                   </div>
 
-                  {/* Color de acento + Popover Swatches */}
-                  <div className="relative py-2.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-[11px] font-medium text-polaris-muted">
-                          Color de acento y tema
-                        </p>
-                        <div className="mt-1 flex items-center gap-2">
-                          <span
-                            className="h-5 w-5 rounded-full ring-1 ring-black/10"
-                            style={{ backgroundColor: accentColor }}
-                          />
-                          <span className="font-mono text-xs font-medium text-polaris-ink uppercase">
-                            {accentColor}
-                          </span>
-                          <span className="rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-medium text-polaris-muted">
-                            Tema {THEME_OPTIONS.find((t) => t.id === themeStyle)?.label}
-                          </span>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setShowColorPicker((v) => !v)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-polaris-border bg-white px-3 py-1.5 text-xs font-medium text-polaris-ink shadow-polaris hover:bg-polaris-surfaceHover"
-                      >
-                        <Pencil className="h-3 w-3 text-polaris-muted" />
-                        Editar color
-                      </button>
-                    </div>
-
-                    {showColorPicker ? (
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-polaris-border bg-white p-3 shadow-card">
-                        <div className="flex items-center gap-2">
-                          {ACCENT_SWATCHES.map((hex) => (
-                            <button
-                              key={hex}
-                              type="button"
-                              onClick={() => setAccentColor(hex)}
-                              aria-label={`Color ${hex}`}
-                              className={
-                                accentColor.toLowerCase() === hex.toLowerCase()
-                                  ? "h-6 w-6 rounded-full ring-2 ring-chads-accent ring-offset-2"
-                                  : "h-6 w-6 rounded-full ring-1 ring-black/10 hover:scale-105"
-                              }
-                              style={{ backgroundColor: hex }}
-                            />
-                          ))}
-                          <input
-                            type="color"
-                            value={accentColor}
-                            onChange={(e) => setAccentColor(e.target.value)}
-                            className="h-6 w-6 cursor-pointer rounded-full border-0 bg-transparent p-0"
-                            title="Color personalizado"
-                          />
-                        </div>
-
-                        <div className="flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-0.5">
-                          {THEME_OPTIONS.map((t) => (
-                            <button
-                              key={t.id}
-                              type="button"
-                              onClick={() => setThemeStyle(t.id)}
-                              className={
-                                themeStyle === t.id
-                                  ? "rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-polaris-ink shadow-polaris"
-                                  : "rounded-lg px-2.5 py-1 text-[11px] font-medium text-polaris-muted hover:text-polaris-ink"
-                              }
-                            >
-                              {t.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-
-                  {/* Portada / Banner Superior (Degradado, Sólido o Imagen) */}
-                  <div className="py-2.5">
+                  <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-[11px] font-medium text-polaris-muted">
-                          Banner superior (portada)
+                        <p className="text-xs font-bold text-[#111111]">
+                          Tema de la tarjeta
                         </p>
-                        <p className="mt-0.5 text-xs text-polaris-ink">
-                          {bannerStyle === "gradient"
-                            ? "Fondo degradado"
-                            : bannerStyle === "image"
-                              ? bannerImageUrl
-                                ? "Imagen personalizada activa"
-                                : "Sube una imagen de portada"
-                              : "Color sólido"}
+                        <p className="text-[11px] text-slate-500">
+                          Fondo claro, oscuro o de marca
                         </p>
                       </div>
+                      <div className="flex items-center gap-1 rounded-xl bg-slate-200/70 p-0.5">
+                        {THEME_OPTIONS.map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => setThemeStyle(t.id)}
+                            className={
+                              themeStyle === t.id
+                                ? "rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#111111] shadow-2xs"
+                                : "rounded-lg px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-[#111111]"
+                            }
+                          >
+                            {t.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
 
-                      <div className="flex items-center gap-1 rounded-xl bg-[#F3F4F6] p-0.5">
+                  <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-[#111111]">
+                          Portada superior
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Degradado, sólido o foto propia
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 rounded-xl bg-slate-200/70 p-0.5">
                         {BANNER_OPTIONS.map((opt) => (
                           <button
                             key={opt.id}
@@ -1077,8 +1001,8 @@ export function ProfileEditorClient({
                             onClick={() => setBannerStyle(opt.id)}
                             className={
                               bannerStyle === opt.id
-                                ? "rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#111111] shadow-polaris"
-                                : "rounded-lg px-2.5 py-1 text-[11px] font-medium text-slate-500 hover:text-[#111111]"
+                                ? "rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#111111] shadow-2xs"
+                                : "rounded-lg px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-[#111111]"
                             }
                           >
                             {opt.label}
@@ -1088,7 +1012,7 @@ export function ProfileEditorClient({
                     </div>
 
                     {bannerStyle === "image" ? (
-                      <div className="mt-3 space-y-2 rounded-xl border border-polaris-border bg-polaris-canvas p-3">
+                      <div className="mt-3 space-y-2 border-t border-slate-200/80 pt-3">
                         <input
                           ref={bannerFileInputRef}
                           type="file"
@@ -1101,11 +1025,11 @@ export function ProfileEditorClient({
                             type="button"
                             disabled={uploadingBanner}
                             onClick={() => bannerFileInputRef.current?.click()}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-[#111111] px-3 py-1.5 text-xs font-bold text-white hover:bg-black disabled:opacity-60"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#111111] px-3 py-1.5 text-xs font-bold text-white hover:bg-black disabled:opacity-60"
                           >
                             <ImageIcon className="h-3.5 w-3.5 text-[#FF5500]" />
                             {uploadingBanner
-                              ? "Subiendo..."
+                              ? "Subiendo…"
                               : bannerImageUrl
                                 ? "Cambiar imagen"
                                 : "Subir imagen"}
@@ -1114,7 +1038,7 @@ export function ProfileEditorClient({
                             <button
                               type="button"
                               onClick={() => setBannerImageUrl("")}
-                              className="rounded-lg border border-polaris-border bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                              className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
                             >
                               Quitar
                             </button>
@@ -1129,18 +1053,20 @@ export function ProfileEditorClient({
                           }
                           onChange={(e) => setBannerImageUrl(e.target.value)}
                           placeholder="O pega URL de imagen (https://...)"
-                          className="w-full rounded-lg border border-polaris-borderStrong bg-white px-2.5 py-1.5 text-xs text-polaris-ink placeholder:text-polaris-subtle focus:border-chads-accent focus:outline-none"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-[#111111] focus:border-[#FF5500] focus:outline-none"
                         />
                       </div>
                     ) : null}
                   </div>
                 </div>
-              </div>
+              ) : null}
 
-              {/* Enlaces y Redes — Clean 3-column grid matching mockup */}
-              <div className="border-t border-polaris-border pt-5">
-                <p className="text-xs font-semibold text-polaris-ink">
-                  Enlaces y Redes
+              {/* TAB 2: ENLACES, AGENDA Y CONCIERGE IA */}
+              {editorTab === "enlaces" ? (
+              <div className="space-y-4">
+                <div>
+                <p className="text-xs font-bold text-[#111111]">
+                  Canales, Redes y Agenda
                 </p>
 
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -1792,64 +1718,47 @@ export function ProfileEditorClient({
                   </div>
                 </div>
               ) : null}
+              </div>
+              ) : null}
             </div>
 
-            {/* Footer: ✓ Guardado automáticamente + Lead Capture toggle */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-polaris-border pt-4">
-              <div className="flex items-center gap-1.5 text-xs">
-                {saveState === "saving" ? (
-                  <span className="text-polaris-muted">Guardando cambios...</span>
-                ) : saveState === "error" ? (
-                  <button
-                    type="button"
-                    onClick={() => void persistProfile()}
-                    className="font-medium text-red-600 hover:underline"
-                  >
-                    Reintentar guardado
-                  </button>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 font-medium text-polaris-muted">
-                    <Check className="h-3.5 w-3.5 text-[#12B76A]" />
-                    Guardado automáticamente
-                  </span>
-                )}
+            {/* Compact Card Footer */}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+              <div className="flex items-center gap-3 text-xs">
+                <a
+                  href={vcardHref}
+                  className="font-semibold text-slate-500 transition-colors hover:text-[#FF5500]"
+                >
+                  Descargar vCard (.vcf)
+                </a>
               </div>
 
               {canUseLeadCapture ? (
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-polaris-muted">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-500">
                   <input
                     type="checkbox"
                     checked={leadCaptureEnabled}
                     onChange={(e) => setLeadCaptureEnabled(e.target.checked)}
-                    className="h-3.5 w-3.5 accent-chads-accent"
+                    className="h-3.5 w-3.5 accent-[#FF5500]"
                   />
-                  Capturar leads al Mini CRM
+                  Capturar leads al CRM
                 </label>
               ) : null}
             </div>
           </section>
 
-          {/* RIGHT CARD: Vista Previa Responsiva (Móvil / Tablet / Web) */}
+          {/* RIGHT CARD: Vista Previa compacta (cabe 100% en 1 fold) */}
           <section
             data-tour="profile-preview"
-            className="flex flex-col items-center justify-between rounded-2xl border border-polaris-border bg-white p-6 shadow-polaris lg:col-span-5"
+            className="flex flex-col items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] lg:col-span-5"
           >
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-bold text-polaris-ink">
-                  Vista Previa
-                </h2>
-                <p className="text-[11px] text-polaris-muted">
-                  {previewDevice === "mobile"
-                    ? "Móvil · 1 solo fold"
-                    : previewDevice === "tablet"
-                      ? "Tablet · Tarjeta amplia"
-                      : "Web · Vista escritorio 2 columnas"}
-                </p>
-              </div>
+            <div className="flex w-full items-center justify-between gap-2">
+              <h2 className="text-sm font-black text-[#111111]">
+                Vista Previa
+              </h2>
 
               {/* 3-Device Switcher: Móvil | Tablet | Web */}
-              <div className="inline-flex items-center gap-0.5 rounded-xl bg-[#F3F4F6] p-1">
+              <div className="inline-flex items-center gap-0.5 rounded-xl bg-slate-100 p-0.5">
                 {(
                   [
                     { id: "mobile", label: "Móvil", Icon: Smartphone },
@@ -1863,7 +1772,7 @@ export function ProfileEditorClient({
                     onClick={() => setPreviewDevice(id)}
                     className={
                       previewDevice === id
-                        ? "inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#111111] shadow-polaris"
+                        ? "inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#111111] shadow-2xs"
                         : "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 hover:text-[#111111]"
                     }
                   >
@@ -1874,11 +1783,11 @@ export function ProfileEditorClient({
               </div>
             </div>
 
-            {/* MOBILE PREVIEW (Full-Screen Realistic iPhone Frame) */}
+            {/* MOBILE PREVIEW (Compact iPhone Frame — fits 100% in 1 single fold) */}
             {previewDevice === "mobile" ? (
-              <div className="my-5 w-[294px] overflow-hidden rounded-[44px] border-[9px] border-[#111111] bg-[#111111] shadow-[0_24px_56px_-18px_rgba(15,23,42,0.38)]">
+              <div className="my-3 w-[254px] overflow-hidden rounded-[38px] border-[8px] border-[#111111] bg-[#111111] shadow-[0_18px_42px_-16px_rgba(15,23,42,0.34)]">
                 <div
-                  className={`flex h-[584px] flex-col justify-between overflow-hidden rounded-[34px] ${
+                  className={`flex h-[468px] flex-col justify-between overflow-hidden rounded-[30px] ${
                     isDarkPreview
                       ? "bg-[#111214] text-white"
                       : "bg-white text-[#111111]"
@@ -1893,7 +1802,7 @@ export function ProfileEditorClient({
                   >
                     {/* Banner (Solid, Gradient, or Custom Image) with Dynamic Island */}
                     <div
-                      className="relative h-[102px] w-full overflow-hidden"
+                      className="relative h-[82px] w-full overflow-hidden"
                       style={
                         bannerStyle === "solid"
                           ? { backgroundColor: accentColor }
@@ -1917,17 +1826,17 @@ export function ProfileEditorClient({
                         </>
                       ) : null}
 
-                      <div className="relative z-10 flex items-center justify-between px-5 pt-2.5 text-[10px] font-bold text-white/95">
+                      <div className="relative z-10 flex items-center justify-between px-4 pt-2 text-[9.5px] font-bold text-white/95">
                         <span>9:41</span>
-                        <div className="h-[18px] w-[76px] rounded-full bg-[#111111]" />
+                        <div className="h-[15px] w-[66px] rounded-full bg-[#111111]" />
                         <span>5G</span>
                       </div>
                     </div>
 
                     {/* Overlapping Avatar + Identity */}
-                    <div className="relative z-10 -mt-10 px-4 pb-3 text-center">
+                    <div className="relative z-10 -mt-8 px-3.5 pb-2.5 text-center">
                       <div
-                        className={`mx-auto flex h-[76px] w-[76px] items-center justify-center overflow-hidden rounded-full border-[3.5px] text-lg font-black text-white shadow-md ${
+                        className={`mx-auto flex h-[64px] w-[64px] items-center justify-center overflow-hidden rounded-full border-[3px] text-base font-black text-white shadow-md ${
                           isDarkPreview ? "border-[#111214]" : "border-white"
                         }`}
                         style={{ backgroundColor: accentColor }}
@@ -1944,7 +1853,7 @@ export function ProfileEditorClient({
                         )}
                       </div>
 
-                      <p className="mt-2 truncate text-[15px] font-black tracking-tight">
+                      <p className="mt-1.5 truncate text-[14px] font-black tracking-tight">
                         {displayName || org.name}
                       </p>
                       <p
