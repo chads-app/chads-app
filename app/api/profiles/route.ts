@@ -38,6 +38,7 @@ interface ProfileUpsertBody {
   company_name?: string | null;
   bio?: string | null;
   avatar_url?: string | null;
+  logo_url?: string | null;
   phone?: string | null;
   whatsapp?: string | null;
   email?: string | null;
@@ -251,6 +252,14 @@ export async function POST(request: NextRequest) {
         { error: "No se pudo guardar tu perfil digital." },
         { status: 500 }
       );
+    }
+
+    if (body.logo_url !== undefined) {
+      const sanitizedLogo = sanitizeAvatar(body.logo_url, 180_000);
+      await supabase
+        .from("organizations")
+        .update({ brand_logo_url: sanitizedLogo })
+        .eq("id", body.org_id);
     }
 
     revalidateTag(`profile:${saved.handle}`);

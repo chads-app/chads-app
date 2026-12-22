@@ -28,11 +28,15 @@ export interface ProfileAutofillDraft {
 export function AiProfileAutofillCard({
   orgId,
   onApply,
+  inModal = false,
+  onSuccess,
 }: {
   orgId: string;
   onApply: (draft: ProfileAutofillDraft) => void;
+  inModal?: boolean;
+  onSuccess?: () => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(inModal);
   const [mode, setMode] = useState<"web" | "text" | "card">("web");
   const [websiteUrl, setWebsiteUrl] = useState("");
   const [sourceText, setSourceText] = useState("");
@@ -89,12 +93,15 @@ export function AiProfileAutofillCard({
 
       onApply(payload.draft);
       setDoneMessage(
-        `Perfil llenado con IA. Revisa los cambios y haz clic en Guardar.${
+        `¡Perfil llenado con IA! Tus cambios se guardaron automáticamente.${
           payload.quota
-            ? ` (${payload.quota.remaining}/${payload.quota.limit} acciones IA restantes)`
+            ? ` (${payload.quota.remaining}/${payload.quota.limit} acciones restantes)`
             : ""
         }`
       );
+      if (onSuccess) {
+        window.setTimeout(() => onSuccess(), 900);
+      }
     } catch {
       setError("Error de conexión al llamar a Gemini.");
     } finally {
@@ -102,24 +109,14 @@ export function AiProfileAutofillCard({
     }
   }
 
-  return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
-      <button
-        type="button"
-        onClick={() => setExpanded((prev) => !prev)}
-        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50/70"
-      >
-        <span className="flex items-center gap-2 text-[13px] font-bold text-[#111111]">
-          <Sparkles className="h-4 w-4 shrink-0 text-[#FF5500]" />
-          Autocompletar perfil con IA
-        </span>
-        <span className="text-xs font-semibold text-slate-500">
-          {expanded ? "Ocultar" : "Mostrar"}
-        </span>
-      </button>
-
-      {expanded ? (
-        <div className="space-y-3 border-t border-slate-100 px-4 pb-4 pt-3">
+  const formContent = (
+    <div
+      className={
+        inModal
+          ? "space-y-3"
+          : "space-y-3 border-t border-slate-100 px-4 pb-4 pt-3"
+      }
+    >
           <div className="flex flex-wrap gap-1.5">
             {(
               [
@@ -207,7 +204,7 @@ export function AiProfileAutofillCard({
               (mode === "card" && !cardImage)
             }
             onClick={() => void handleGenerate()}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#C2410C] disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#C2410C] disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -217,7 +214,28 @@ export function AiProfileAutofillCard({
             {loading ? "Analizando con Gemini…" : "Llenar perfil con IA"}
           </button>
         </div>
-      ) : null}
+  );
+
+  if (inModal) {
+    return formContent;
+  }
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50/70"
+      >
+        <span className="flex items-center gap-2 text-[13px] font-bold text-[#111111]">
+          <Sparkles className="h-4 w-4 shrink-0 text-[#FF5500]" />
+          Autocompletar perfil con IA
+        </span>
+        <span className="text-xs font-semibold text-slate-500">
+          {expanded ? "Ocultar" : "Mostrar"}
+        </span>
+      </button>
+      {expanded ? formContent : null}
     </div>
   );
 }

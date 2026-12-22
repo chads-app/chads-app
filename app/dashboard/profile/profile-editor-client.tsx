@@ -68,6 +68,7 @@ interface ProfileEditorClientProps {
     slug: string;
     planTier: PlanTier;
     brandColor: string;
+    brandLogoUrl?: string | null;
   };
   userEmail: string | null;
   mode: "live" | "demo";
@@ -97,6 +98,23 @@ const BANNER_OPTIONS: Array<{ id: ProfileBannerStyle; label: string }> = [
   { id: "solid", label: "Sólido" },
   { id: "image", label: "Imagen" },
 ];
+
+async function resizeLogoToDataUrl(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const maxW = 320;
+  const maxH = 120;
+  const scale = Math.min(1, maxW / bitmap.width, maxH / bitmap.height);
+  const w = Math.max(1, Math.round(bitmap.width * scale));
+  const h = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas no disponible");
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  bitmap.close();
+  return canvas.toDataURL("image/png");
+}
 
 async function resizeImageToDataUrl(file: File): Promise<string> {
   const bitmap = await createImageBitmap(file);
@@ -177,6 +195,7 @@ export function ProfileEditorClient({
   );
   const [bio, setBio] = useState(initialProfile?.bio ?? "");
   const [avatarUrl, setAvatarUrl] = useState(initialProfile?.avatar_url ?? "");
+  const [logoUrl, setLogoUrl] = useState(org.brandLogoUrl ?? "");
   const [phone, setPhone] = useState(initialProfile?.phone ?? "");
   const [whatsapp, setWhatsapp] = useState(initialProfile?.whatsapp ?? "");
   const [email, setEmail] = useState(initialProfile?.email ?? userEmail ?? "");
@@ -239,6 +258,7 @@ export function ProfileEditorClient({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [showSignatureModal, setShowSignatureModal] = useState(false);
@@ -246,6 +266,7 @@ export function ProfileEditorClient({
   const [miniQrDataUrl, setMiniQrDataUrl] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const logoFileInputRef = useRef<HTMLInputElement | null>(null);
   const bannerFileInputRef = useRef<HTMLInputElement | null>(null);
   const isFirstRender = useRef(true);
 
@@ -312,6 +333,7 @@ export function ProfileEditorClient({
           company_name: companyName.trim() || null,
           bio: bio.trim() || null,
           avatar_url: avatarUrl.trim() || null,
+          logo_url: logoUrl.trim() || null,
           phone: phone.trim() || null,
           whatsapp: whatsapp.trim() || null,
           email: email.trim() || null,
@@ -360,6 +382,7 @@ export function ProfileEditorClient({
     companyName,
     bio,
     avatarUrl,
+    logoUrl,
     phone,
     whatsapp,
     email,
@@ -413,6 +436,23 @@ export function ProfileEditorClient({
       setSaveError("No se pudo procesar la imagen. Prueba con JPG o PNG.");
     } finally {
       setUploadingPhoto(false);
+    }
+  }
+
+  async function handleLogoUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setUploadingLogo(true);
+    setSaveError(null);
+    try {
+      const dataUrl = await resizeLogoToDataUrl(file);
+      setLogoUrl(dataUrl);
+    } catch {
+      setSaveError("No se pudo procesar el logo. Prueba con PNG, JPG o WEBP.");
+    } finally {
+      setUploadingLogo(false);
     }
   }
 
@@ -519,10 +559,20 @@ export function ProfileEditorClient({
         .replace(/"/g, "&quot;");
 
     const roleLine = [jobTitle, companyName].filter(Boolean).join(" · ");
+    const resolvedLogoSrc = logoUrl.trim()
+      ? /^https?:\/\//i.test(logoUrl.trim())
+        ? logoUrl.trim()
+        : `https://${idDomain}/api/profiles/${cleanHandle}/logo`
+      : null;
+
+    const leftCell = resolvedLogoSrc
+      ? `<img src="${esc(resolvedLogoSrc)}" alt="${esc(companyName || org.name)}" style="display:block;max-width:110px;max-height:52px;width:auto;height:auto;border-radius:8px;object-fit:contain;" />`
+      : `<div style="width:48px;height:48px;border-radius:999px;background:${esc(accentColor)};color:#ffffff;font-weight:700;font-size:16px;text-align:center;line-height:48px;">${esc(initials)}</div>`;
+
     return `<table cellpadding="0" cellspacing="0" border="0" style="font-family:Inter,Arial,sans-serif;font-size:13px;color:#111827;line-height:1.45;">
   <tr>
-    <td style="padding-right:14px;vertical-align:top;">
-      <div style="width:48px;height:48px;border-radius:999px;background:${esc(accentColor)};color:#ffffff;font-weight:700;font-size:16px;text-align:center;line-height:48px;">${esc(initials)}</div>
+    <td style="padding-right:14px;vertical-align:middle;">
+      ${leftCell}
     </td>
     <td style="border-left:2px solid ${esc(accentColor)};padding-left:14px;vertical-align:top;">
       <div style="font-size:15px;font-weight:700;color:#111827;">${esc(displayName || org.name)}</div>
@@ -532,7 +582,7 @@ export function ProfileEditorClient({
         ${email ? `<span>${esc(email)}</span>` : ""}
       </div>
       <div style="margin-top:8px;">
-        <a href="${esc(publicUrl)}" style="display:inline-block;background:${esc(accentColor)};color:#ffffff;text-decoration:none;font-weight:600;font-size:11px;padding:6px 12px;border-radius:6px;">Ver mi tarjeta digital Chads →</a>
+        <a href="${esc(publicUrl)}" style="display:inline-block;background:${esc(accentColor)};color:#ffffff;text-decoration:none;font-weight:700;font-size:11px;padding:6px 12px;border-radius:6px;">Chad me →</a>
       </div>
     </td>
   </tr>
@@ -707,11 +757,6 @@ export function ProfileEditorClient({
           </div>
         </div>
 
-        {/* Collapsible AI Autofill (only expands when user clicks "Llenar con IA") */}
-        {mode === "live" && showAiAutofill ? (
-          <AiProfileAutofillCard orgId={org.id} onApply={applyAiAutofill} />
-        ) : null}
-
         {/* Main 2-Column Single-Fold Workspace */}
         <div className="grid items-stretch gap-4 lg:grid-cols-12">
           {/* LEFT CARD: Tabbed Clean Profile Editor (Datos | Enlaces | Diseño) */}
@@ -798,6 +843,13 @@ export function ProfileEditorClient({
                       onChange={handlePhotoUpload}
                       className="sr-only"
                     />
+                    <input
+                      ref={logoFileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleLogoUpload}
+                      className="sr-only"
+                    />
 
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-[#111111]">
@@ -808,15 +860,41 @@ export function ProfileEditorClient({
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={uploadingPhoto}
-                      onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
-                    >
-                      <Pencil className="h-3 w-3 text-slate-400" />
-                      {uploadingPhoto ? "Subiendo…" : "Cambiar foto"}
-                    </button>
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={uploadingPhoto}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#111111] hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
+                      >
+                        <Pencil className="h-3 w-3 text-slate-400" />
+                        {uploadingPhoto ? "Subiendo…" : "Foto"}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={uploadingLogo}
+                        onClick={() => logoFileInputRef.current?.click()}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-[#111111] hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60"
+                        title="Logo de tu empresa para tu firma de correo"
+                      >
+                        {logoUrl ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={logoUrl}
+                            alt="Logo"
+                            className="h-4 w-4 rounded-xs object-contain"
+                          />
+                        ) : (
+                          <ImageIcon className="h-3.5 w-3.5 text-[#FF5500]" />
+                        )}
+                        {uploadingLogo
+                          ? "Subiendo…"
+                          : logoUrl
+                            ? "Logo ✓"
+                            : "Subir logo"}
+                      </button>
+                    </div>
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -2408,10 +2486,57 @@ export function ProfileEditorClient({
         ) : null}
       </div>
 
+      {/* AI Autofill Popup Modal (same clean modal pattern as QR) */}
+      {mode === "live" && showAiAutofill ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+          onClick={() => setShowAiAutofill(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-polaris-border bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between border-b border-polaris-border pb-3">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-[#FF5500]" />
+                <div>
+                  <h2 className="text-sm font-bold text-polaris-ink">
+                    Autocompletar perfil con IA
+                  </h2>
+                  <p className="text-[11px] text-polaris-muted">
+                    Pega tu sitio web, escribe 2 líneas o sube tu tarjeta actual.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAiAutofill(false)}
+                className="rounded-lg p-1 text-polaris-muted hover:bg-polaris-canvas"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <AiProfileAutofillCard
+              orgId={org.id}
+              inModal
+              onApply={applyAiAutofill}
+              onSuccess={() => setShowAiAutofill(false)}
+            />
+          </div>
+        </div>
+      ) : null}
+
       {/* Branded QR Modal */}
       {showQrModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl border border-polaris-border bg-white p-5 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+          onClick={() => setShowQrModal(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-polaris-border bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="mb-4 flex items-center justify-between border-b border-polaris-border pb-3">
               <div>
                 <h2 className="text-sm font-semibold text-polaris-ink">
@@ -2440,8 +2565,14 @@ export function ProfileEditorClient({
 
       {/* Email Signature Modal */}
       {showSignatureModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-polaris-border bg-white p-5 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+          onClick={() => setShowSignatureModal(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-polaris-border bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="mb-4 flex items-center justify-between border-b border-polaris-border pb-3">
               <div>
                 <h2 className="text-sm font-semibold text-polaris-ink">
@@ -2461,13 +2592,22 @@ export function ProfileEditorClient({
             </div>
 
             <div className="rounded-xl border border-polaris-border bg-polaris-canvas p-4">
-              <div className="flex items-start gap-3.5">
-                <div
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-                  style={{ backgroundColor: accentColor }}
-                >
-                  {initials}
-                </div>
+              <div className="flex items-center gap-3.5">
+                {logoUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={logoUrl}
+                    alt={companyName || org.name}
+                    className="max-h-12 max-w-[100px] shrink-0 rounded-lg object-contain"
+                  />
+                ) : (
+                  <div
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
+                    style={{ backgroundColor: accentColor }}
+                  >
+                    {initials}
+                  </div>
+                )}
                 <div
                   className="border-l-2 pl-3.5"
                   style={{ borderColor: accentColor }}
@@ -2482,40 +2622,67 @@ export function ProfileEditorClient({
                     {[phone, email].filter(Boolean).join(" · ")}
                   </p>
                   <span
-                    className="mt-2 inline-block rounded-md px-2.5 py-1 text-[11px] font-semibold text-white"
+                    className="mt-2 inline-block rounded-md px-2.5 py-1 text-[11px] font-bold text-white"
                     style={{ backgroundColor: accentColor }}
                   >
-                    Ver mi tarjeta digital Chads →
+                    Chad me →
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowSignatureModal(false)}
-                className="rounded-xl border border-polaris-border px-3.5 py-2 text-xs font-medium text-polaris-muted hover:bg-polaris-canvas"
-              >
-                Cerrar
-              </button>
-              <button
-                type="button"
-                onClick={handleCopySignature}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-chads-accent px-4 py-2 text-xs font-semibold text-white hover:bg-chads-accentHover"
-              >
-                {copiedSig ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    Firma copiada
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    Copiar firma HTML
-                  </>
-                )}
-              </button>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={uploadingLogo}
+                  onClick={() => logoFileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-[#111111] hover:bg-slate-50 disabled:opacity-60"
+                >
+                  <ImageIcon className="h-3.5 w-3.5 text-[#FF5500]" />
+                  {uploadingLogo
+                    ? "Subiendo…"
+                    : logoUrl
+                      ? "Cambiar logo"
+                      : "Subir logo"}
+                </button>
+                {logoUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => setLogoUrl("")}
+                    className="rounded-xl px-2 py-2 text-xs font-medium text-slate-400 hover:text-red-600"
+                  >
+                    Quitar
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowSignatureModal(false)}
+                  className="rounded-xl border border-polaris-border px-3.5 py-2 text-xs font-medium text-polaris-muted hover:bg-polaris-canvas"
+                >
+                  Cerrar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopySignature}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-chads-accent px-4 py-2 text-xs font-semibold text-white hover:bg-chads-accentHover"
+                >
+                  {copiedSig ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      Firma copiada
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copiar firma HTML
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
