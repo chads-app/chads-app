@@ -5,6 +5,7 @@ import { hasPlanFeature, normalizePlanTier } from "@/lib/plans/entitlements";
 import type {
   DigitalProfileRow,
   ProfileBannerStyle,
+  ProfileButtonShape,
   ProfileThemeStyle,
   SocialLinkItem,
 } from "@/lib/types/database";
@@ -74,6 +75,11 @@ async function fetchPublicProfile(handle: string): Promise<PublicProfileData | n
       ? profile.banner_style
       : "gradient";
 
+  const buttonShape: ProfileButtonShape =
+    profile.button_shape === "pill" || profile.button_shape === "square"
+      ? profile.button_shape
+      : "rounded";
+
   return {
     isDemo: false,
     handle: profile.handle,
@@ -91,7 +97,9 @@ async function fetchPublicProfile(handle: string): Promise<PublicProfileData | n
     accentColor: profile.accent_color || "#FF5500",
     themeStyle,
     bannerStyle,
+    bannerSecondaryColor: profile.banner_secondary_color || "#111111",
     bannerImageUrl: profile.banner_image_url ?? null,
+    buttonShape,
     socialLinks: Array.isArray(profile.social_links)
       ? (profile.social_links as SocialLinkItem[])
       : [],

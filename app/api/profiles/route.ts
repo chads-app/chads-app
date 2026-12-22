@@ -7,6 +7,7 @@ import { normalizeEmail } from "@/lib/identity/normalize";
 import type {
   DigitalProfileRow,
   ProfileBannerStyle,
+  ProfileButtonShape,
   ProfileThemeStyle,
   SocialLinkItem,
 } from "@/lib/types/database";
@@ -28,6 +29,11 @@ const VALID_BANNERS: ReadonlySet<ProfileBannerStyle> = new Set([
   "gradient",
   "image",
 ]);
+const VALID_BUTTON_SHAPES: ReadonlySet<ProfileButtonShape> = new Set([
+  "pill",
+  "rounded",
+  "square",
+]);
 
 interface ProfileUpsertBody {
   id?: string;
@@ -47,7 +53,9 @@ interface ProfileUpsertBody {
   accent_color?: string;
   theme_style?: ProfileThemeStyle;
   banner_style?: ProfileBannerStyle;
+  banner_secondary_color?: string | null;
   banner_image_url?: string | null;
+  button_shape?: ProfileButtonShape;
   social_links?: SocialLinkItem[];
   lead_capture_enabled?: boolean;
   booking_enabled?: boolean;
@@ -171,6 +179,18 @@ export async function POST(request: NextRequest) {
         ? body.banner_style
         : "gradient";
 
+    const rawSecondary = (body.banner_secondary_color ?? "#111111")
+      .trim()
+      .toUpperCase();
+    const bannerSecondaryColor = HEX_COLOR_RE.test(rawSecondary)
+      ? rawSecondary
+      : "#111111";
+
+    const buttonShape: ProfileButtonShape =
+      body.button_shape && VALID_BUTTON_SHAPES.has(body.button_shape)
+        ? body.button_shape
+        : "rounded";
+
     const payload: Partial<DigitalProfileRow> = {
       handle,
       display_name: displayName,
@@ -186,7 +206,9 @@ export async function POST(request: NextRequest) {
       accent_color: accentColor,
       theme_style: themeStyle,
       banner_style: bannerStyle,
+      banner_secondary_color: bannerSecondaryColor,
       banner_image_url: sanitizeAvatar(body.banner_image_url, 260_000),
+      button_shape: buttonShape,
       social_links: sanitizeLinks(body.social_links),
       lead_capture_enabled:
         typeof body.lead_capture_enabled === "boolean"

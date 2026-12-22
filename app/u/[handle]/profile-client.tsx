@@ -27,6 +27,7 @@ import { ChadsLogo } from "@/components/chads-logo";
 import type { ProfileBookingConfig } from "@/lib/booking/calendar";
 import type {
   ProfileBannerStyle,
+  ProfileButtonShape,
   ProfileThemeStyle,
   SocialLinkItem,
 } from "@/lib/types/database";
@@ -69,7 +70,9 @@ export interface PublicProfileData {
   accentColor: string;
   themeStyle: ProfileThemeStyle;
   bannerStyle: ProfileBannerStyle;
+  bannerSecondaryColor?: string | null;
   bannerImageUrl: string | null;
+  buttonShape?: ProfileButtonShape;
   socialLinks: SocialLinkItem[];
   canCaptureLead: boolean;
   bookingEnabled?: boolean;
@@ -118,6 +121,20 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
 
   const waDigits = (data.whatsapp ?? data.phone ?? "").replace(/\D/g, "");
   const accent = data.accentColor || "#FF5500";
+  const bannerSecondary = data.bannerSecondaryColor || "#111111";
+  const buttonShape: ProfileButtonShape = data.buttonShape ?? "rounded";
+  const btnRadiusClass =
+    buttonShape === "pill"
+      ? "rounded-full"
+      : buttonShape === "square"
+        ? "rounded-none"
+        : "rounded-2xl";
+  const tileRadiusClass =
+    buttonShape === "pill"
+      ? "rounded-3xl"
+      : buttonShape === "square"
+        ? "rounded-none"
+        : "rounded-2xl";
   const effectiveTheme =
     data.isDemo && demoThemeOverride ? demoThemeOverride : data.themeStyle;
   const isDark = effectiveTheme === "dark";
@@ -333,7 +350,7 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
       style={
         isBrand
           ? {
-              background: `linear-gradient(160deg, ${accent} 0%, #111827 100%)`,
+              background: `linear-gradient(160deg, ${accent} 0%, ${bannerSecondary} 100%)`,
             }
           : undefined
       }
@@ -405,7 +422,7 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
                 data.bannerStyle === "solid"
                   ? { backgroundColor: accent }
                   : {
-                      background: `linear-gradient(135deg, ${accent} 0%, #111111 100%)`,
+                      background: `linear-gradient(135deg, ${accent} 0%, ${bannerSecondary} 100%)`,
                     }
               }
             >
@@ -478,7 +495,7 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
                   <button
                     type="button"
                     onClick={handleDownloadVCard}
-                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-opacity hover:opacity-95 lg:min-h-[48px]"
+                    className={`flex min-h-[44px] w-full items-center justify-center gap-2 ${btnRadiusClass} px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-opacity hover:opacity-95 lg:min-h-[48px]`}
                     style={{ backgroundColor: accent }}
                   >
                     <UserPlus className="h-4 w-4" />
@@ -494,8 +511,8 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
                         rel="noopener noreferrer"
                         className={
                           isDark
-                            ? "flex min-h-[42px] w-full items-center justify-center gap-2 rounded-2xl border border-[#FF5500]/50 bg-[#FF5500]/15 px-4 py-2 text-xs font-black text-white hover:bg-[#FF5500]/25 lg:min-h-[46px]"
-                            : "flex min-h-[42px] w-full items-center justify-center gap-2 rounded-2xl bg-[#111111] px-4 py-2 text-xs font-black text-white hover:bg-black lg:min-h-[46px]"
+                            ? `flex min-h-[42px] w-full items-center justify-center gap-2 ${btnRadiusClass} border border-[#FF5500]/50 bg-[#FF5500]/15 px-4 py-2 text-xs font-black text-white hover:bg-[#FF5500]/25 lg:min-h-[46px]`
+                            : `flex min-h-[42px] w-full items-center justify-center gap-2 ${btnRadiusClass} bg-[#111111] px-4 py-2 text-xs font-black text-white hover:bg-black lg:min-h-[46px]`
                         }
                       >
                         <Calendar className="h-4 w-4 text-[#FF5500]" />
@@ -509,8 +526,8 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
                         onClick={() => setShowBookingModal(true)}
                         className={
                           isDark
-                            ? "flex min-h-[42px] w-full items-center justify-center gap-2 rounded-2xl border border-[#FF5500]/50 bg-[#FF5500]/15 px-4 py-2 text-xs font-black text-white hover:bg-[#FF5500]/25 lg:min-h-[46px]"
-                            : "flex min-h-[42px] w-full items-center justify-center gap-2 rounded-2xl bg-[#111111] px-4 py-2 text-xs font-black text-white hover:bg-black lg:min-h-[46px]"
+                            ? `flex min-h-[42px] w-full items-center justify-center gap-2 ${btnRadiusClass} border border-[#FF5500]/50 bg-[#FF5500]/15 px-4 py-2 text-xs font-black text-white hover:bg-[#FF5500]/25 lg:min-h-[46px]`
+                            : `flex min-h-[42px] w-full items-center justify-center gap-2 ${btnRadiusClass} bg-[#111111] px-4 py-2 text-xs font-black text-white hover:bg-black lg:min-h-[46px]`
                         }
                       >
                         <Calendar className="h-4 w-4 text-[#FF5500]" />
@@ -531,8 +548,8 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
                       }}
                       className={
                         isDark
-                          ? "flex min-h-[40px] w-full items-center justify-center gap-2 rounded-2xl border border-[#2D2D34] bg-[#1B1B20] px-4 py-2 text-xs font-bold text-zinc-100 hover:border-zinc-500 lg:min-h-[44px]"
-                          : "flex min-h-[40px] w-full items-center justify-center gap-2 rounded-2xl border border-polaris-borderStrong bg-white px-4 py-2 text-xs font-bold text-polaris-ink hover:bg-polaris-surfaceHover lg:min-h-[44px]"
+                          ? `flex min-h-[40px] w-full items-center justify-center gap-2 ${btnRadiusClass} border border-[#2D2D34] bg-[#1B1B20] px-4 py-2 text-xs font-bold text-zinc-100 hover:border-zinc-500 lg:min-h-[44px]`
+                          : `flex min-h-[40px] w-full items-center justify-center gap-2 ${btnRadiusClass} border border-polaris-borderStrong bg-white px-4 py-2 text-xs font-bold text-polaris-ink hover:bg-polaris-surfaceHover lg:min-h-[44px]`
                       }
                     >
                       <Send className="h-3.5 w-3.5" />
@@ -580,8 +597,8 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
                             }
                             className={
                               isDark
-                                ? "flex min-h-[66px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#26262C] bg-[#1A1A1F] p-2.5 text-zinc-200 transition-colors hover:border-zinc-500 sm:min-h-[76px]"
-                                : "flex min-h-[66px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-polaris-border bg-[#F8FAFC] p-2.5 text-polaris-ink transition-colors hover:border-polaris-borderStrong hover:bg-white sm:min-h-[76px]"
+                                ? `flex min-h-[66px] flex-col items-center justify-center gap-1.5 ${tileRadiusClass} border border-[#26262C] bg-[#1A1A1F] p-2.5 text-zinc-200 transition-colors hover:border-zinc-500 sm:min-h-[76px]`
+                                : `flex min-h-[66px] flex-col items-center justify-center gap-1.5 ${tileRadiusClass} border border-polaris-border bg-[#F8FAFC] p-2.5 text-polaris-ink transition-colors hover:border-polaris-borderStrong hover:bg-white sm:min-h-[76px]`
                             }
                           >
                             <Icon className="h-4 w-4" style={{ color: accent }} />
@@ -636,8 +653,8 @@ export function PublicProfileClient({ data }: { data: PublicProfileData }) {
                             }
                             className={
                               isDark
-                                ? "group flex items-center justify-between gap-3 rounded-2xl border border-[#26262C] bg-[#1A1A1F] px-4 py-3 text-zinc-100 transition-all hover:border-zinc-500"
-                                : "group flex items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-[#F8FAFC] px-4 py-3 text-[#111111] transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-sm"
+                                ? `group flex items-center justify-between gap-3 ${btnRadiusClass} border border-[#26262C] bg-[#1A1A1F] px-4 py-3 text-zinc-100 transition-all hover:border-zinc-500`
+                                : `group flex items-center justify-between gap-3 ${btnRadiusClass} border border-slate-200/90 bg-[#F8FAFC] px-4 py-3 text-[#111111] transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-sm`
                             }
                           >
                             <span className="flex min-w-0 items-center gap-3">

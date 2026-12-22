@@ -31,6 +31,8 @@ export type CrmActivityType =
   | "task"
   | "nfc_tap";
 
+export type ProfileButtonShape = "pill" | "rounded" | "square";
+
 export type TeamCardStatus = "active" | "unassigned" | "suspended";
 
 export type StorePaymentStatus = "pending" | "paid" | "failed" | "refunded";
@@ -127,7 +129,9 @@ export type DigitalProfileRow = {
   accent_color: string;
   theme_style: ProfileThemeStyle;
   banner_style?: ProfileBannerStyle;
+  banner_secondary_color?: string | null;
   banner_image_url?: string | null;
+  button_shape?: ProfileButtonShape;
   views_count: number;
   vcard_downloads_count: number;
   social_links: SocialLinkItem[];

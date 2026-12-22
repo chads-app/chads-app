@@ -7,6 +7,7 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
+import Link from "next/link";
 import QRCode from "qrcode";
 import {
   Calendar,
@@ -48,6 +49,7 @@ import type {
   DigitalProfileRow,
   ProfileBannerStyle,
   ProfileBookingRow,
+  ProfileButtonShape,
   ProfileThemeStyle,
   SocialLinkItem,
 } from "@/lib/types/database";
@@ -97,6 +99,23 @@ const BANNER_OPTIONS: Array<{ id: ProfileBannerStyle; label: string }> = [
   { id: "gradient", label: "Degradado" },
   { id: "solid", label: "Sólido" },
   { id: "image", label: "Imagen" },
+];
+
+const SECONDARY_SWATCHES = [
+  "#111111",
+  "#1E3A8A",
+  "#7C3AED",
+  "#0EA5E9",
+  "#F59E0B",
+  "#EC4899",
+  "#10B981",
+  "#FFFFFF",
+];
+
+const BUTTON_SHAPE_OPTIONS: Array<{ id: ProfileButtonShape; label: string }> = [
+  { id: "pill", label: "Burbuja" },
+  { id: "rounded", label: "Redondeado" },
+  { id: "square", label: "Cuadrado" },
 ];
 
 async function resizeLogoToDataUrl(file: File): Promise<string> {
@@ -214,8 +233,14 @@ export function ProfileEditorClient({
   const [bannerStyle, setBannerStyle] = useState<ProfileBannerStyle>(
     initialProfile?.banner_style ?? "gradient"
   );
+  const [bannerSecondaryColor, setBannerSecondaryColor] = useState(
+    initialProfile?.banner_secondary_color ?? "#111111"
+  );
   const [bannerImageUrl, setBannerImageUrl] = useState(
     initialProfile?.banner_image_url ?? ""
+  );
+  const [buttonShape, setButtonShape] = useState<ProfileButtonShape>(
+    initialProfile?.button_shape ?? "rounded"
   );
   const [leadCaptureEnabled, setLeadCaptureEnabled] = useState(
     initialProfile?.lead_capture_enabled ?? canUseLeadCapture
@@ -342,7 +367,9 @@ export function ProfileEditorClient({
           accent_color: accentColor,
           theme_style: themeStyle,
           banner_style: bannerStyle,
+          banner_secondary_color: bannerSecondaryColor,
           banner_image_url: bannerImageUrl.trim() || null,
+          button_shape: buttonShape,
           lead_capture_enabled: leadCaptureEnabled,
           booking_enabled: bookingEnabled,
           booking_config: bookingConfig,
@@ -391,7 +418,9 @@ export function ProfileEditorClient({
     accentColor,
     themeStyle,
     bannerStyle,
+    bannerSecondaryColor,
     bannerImageUrl,
+    buttonShape,
     leadCaptureEnabled,
     bookingEnabled,
     bookingConfig,
@@ -655,6 +684,24 @@ export function ProfileEditorClient({
   }
 
   const isDarkPreview = themeStyle === "dark";
+  const previewBtnRadius =
+    buttonShape === "pill"
+      ? "rounded-full"
+      : buttonShape === "square"
+        ? "rounded-none"
+        : "rounded-xl";
+  const previewTileRadius =
+    buttonShape === "pill"
+      ? "rounded-2xl"
+      : buttonShape === "square"
+        ? "rounded-none"
+        : "rounded-xl";
+  const previewWebBtnRadius =
+    buttonShape === "pill"
+      ? "rounded-full"
+      : buttonShape === "square"
+        ? "rounded-none"
+        : "rounded-lg";
 
   return (
     <PolarisShell
@@ -684,12 +731,16 @@ export function ProfileEditorClient({
                 vistas
               </span>
               <span className="text-slate-300">·</span>
-              <span>
+              <Link
+                href="/dashboard/crm"
+                title="Cuántas personas guardaron tu contacto (.vcf). Ver contactos capturados en CRM."
+                className="transition-colors hover:text-[#FF5500]"
+              >
                 <strong className="font-bold text-[#111111]">
                   {vcardDownloads}
                 </strong>{" "}
                 guardados
-              </span>
+              </Link>
             </span>
           </div>
 
@@ -1032,7 +1083,7 @@ export function ProfileEditorClient({
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+                  <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-xs font-bold text-[#111111]">
@@ -1050,8 +1101,8 @@ export function ProfileEditorClient({
                             onClick={() => setThemeStyle(t.id)}
                             className={
                               themeStyle === t.id
-                                ? "rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#111111] shadow-2xs"
-                                : "rounded-lg px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-[#111111]"
+                                ? "rounded-lg bg-white px-3 py-1 text-xs font-bold text-[#111111] shadow-2xs"
+                                : "rounded-lg px-3 py-1 text-xs font-medium text-slate-500 hover:text-[#111111]"
                             }
                           >
                             {t.label}
@@ -1061,7 +1112,46 @@ export function ProfileEditorClient({
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-4">
+                  <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-bold text-[#111111]">
+                          Forma de botones
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Burbuja, redondeado o cuadrado
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1 rounded-xl bg-slate-200/70 p-0.5">
+                        {BUTTON_SHAPE_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setButtonShape(opt.id)}
+                            className={
+                              buttonShape === opt.id
+                                ? "inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#111111] shadow-2xs"
+                                : "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-500 hover:text-[#111111]"
+                            }
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`h-2.5 w-4 border border-current ${
+                                opt.id === "pill"
+                                  ? "rounded-full"
+                                  : opt.id === "square"
+                                    ? "rounded-none"
+                                    : "rounded-sm"
+                              }`}
+                            />
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="text-xs font-bold text-[#111111]">
@@ -1079,8 +1169,8 @@ export function ProfileEditorClient({
                             onClick={() => setBannerStyle(opt.id)}
                             className={
                               bannerStyle === opt.id
-                                ? "rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-[#111111] shadow-2xs"
-                                : "rounded-lg px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-[#111111]"
+                                ? "rounded-lg bg-white px-3 py-1 text-xs font-bold text-[#111111] shadow-2xs"
+                                : "rounded-lg px-3 py-1 text-xs font-medium text-slate-500 hover:text-[#111111]"
                             }
                           >
                             {opt.label}
@@ -1088,6 +1178,45 @@ export function ProfileEditorClient({
                         ))}
                       </div>
                     </div>
+
+                    {bannerStyle === "gradient" ? (
+                      <div className="mt-3 border-t border-slate-200/80 pt-3">
+                        <div className="flex items-center justify-between">
+                          <p className="text-[11px] font-bold text-slate-500">
+                            2° color del degradado
+                          </p>
+                          <span className="font-mono text-[11px] font-bold uppercase text-slate-500">
+                            {bannerSecondaryColor}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {SECONDARY_SWATCHES.map((hex) => (
+                            <button
+                              key={hex}
+                              type="button"
+                              onClick={() => setBannerSecondaryColor(hex)}
+                              aria-label={`Segundo color ${hex}`}
+                              className={
+                                bannerSecondaryColor.toLowerCase() ===
+                                hex.toLowerCase()
+                                  ? "h-6 w-6 rounded-full ring-2 ring-[#FF5500] ring-offset-2"
+                                  : "h-6 w-6 rounded-full ring-1 ring-black/15 hover:scale-105"
+                              }
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                          <input
+                            type="color"
+                            value={bannerSecondaryColor}
+                            onChange={(e) =>
+                              setBannerSecondaryColor(e.target.value)
+                            }
+                            className="h-6 w-6 cursor-pointer rounded-full border-0 bg-transparent p-0"
+                            title="Segundo color personalizado"
+                          />
+                        </div>
+                      </div>
+                    ) : null}
 
                     {bannerStyle === "image" ? (
                       <div className="mt-3 space-y-2 border-t border-slate-200/80 pt-3">
@@ -1885,7 +2014,7 @@ export function ProfileEditorClient({
                         bannerStyle === "solid"
                           ? { backgroundColor: accentColor }
                           : {
-                              background: `linear-gradient(135deg, ${accentColor} 0%, #111111 100%)`,
+                              background: `linear-gradient(135deg, ${accentColor} 0%, ${bannerSecondaryColor} 100%)`,
                             }
                       }
                     >
@@ -1954,14 +2083,16 @@ export function ProfileEditorClient({
                       ) : null}
 
                       <div
-                        className="mt-3 rounded-xl py-2 text-[11.5px] font-bold text-white shadow-xs"
+                        className={`mt-3 ${previewBtnRadius} py-2 text-[11.5px] font-bold text-white shadow-xs`}
                         style={{ backgroundColor: accentColor }}
                       >
                         + Guardar contacto
                       </div>
 
                       {bookingEnabled ? (
-                        <div className="mt-1.5 flex items-center justify-center gap-1 rounded-xl bg-[#111111] py-1.5 text-[10.5px] font-bold text-white">
+                        <div
+                          className={`mt-1.5 flex items-center justify-center gap-1 ${previewBtnRadius} bg-[#111111] py-1.5 text-[10.5px] font-bold text-white`}
+                        >
                           <Calendar className="h-3 w-3 text-[#FF5500]" />
                           <span className="truncate">
                             {bookingConfig.title || "Agendar reunión"}
@@ -1985,7 +2116,7 @@ export function ProfileEditorClient({
                           return (
                             <div
                               key={`${tile.label}-${idx}`}
-                              className={`flex flex-col items-center justify-center gap-1 rounded-xl border py-2 ${
+                              className={`flex flex-col items-center justify-center gap-1 ${previewTileRadius} border py-2 ${
                                 isDarkPreview
                                   ? "border-[#27272A] bg-[#18181B]"
                                   : "border-slate-200 bg-[#F8FAFC]"
@@ -2079,7 +2210,7 @@ export function ProfileEditorClient({
                         bannerStyle === "solid"
                           ? { backgroundColor: accentColor }
                           : {
-                              background: `linear-gradient(135deg, ${accentColor} 0%, #111111 100%)`,
+                              background: `linear-gradient(135deg, ${accentColor} 0%, ${bannerSecondaryColor} 100%)`,
                             }
                       }
                     >
@@ -2122,7 +2253,7 @@ export function ProfileEditorClient({
                           "Perfil Digital"}
                       </p>
                       <div
-                        className="mx-auto mt-3 max-w-[200px] rounded-xl py-2 text-[11px] font-bold text-white"
+                        className={`mx-auto mt-3 max-w-[200px] ${previewBtnRadius} py-2 text-[11px] font-bold text-white`}
                         style={{ backgroundColor: accentColor }}
                       >
                         + Guardar contacto
@@ -2133,7 +2264,7 @@ export function ProfileEditorClient({
                           return (
                             <div
                               key={`tab-${tile.label}-${idx}`}
-                              className={`flex flex-col items-center gap-1 rounded-xl border py-2.5 ${
+                              className={`flex flex-col items-center gap-1 ${previewTileRadius} border py-2.5 ${
                                 isDarkPreview
                                   ? "border-[#27272A] bg-[#18181B]"
                                   : "border-slate-200 bg-[#F8FAFC]"
@@ -2189,7 +2320,7 @@ export function ProfileEditorClient({
                         bannerStyle === "solid"
                           ? { backgroundColor: accentColor }
                           : {
-                              background: `linear-gradient(135deg, ${accentColor} 0%, #111111 100%)`,
+                              background: `linear-gradient(135deg, ${accentColor} 0%, ${bannerSecondaryColor} 100%)`,
                             }
                       }
                     >
@@ -2244,7 +2375,7 @@ export function ProfileEditorClient({
                           </p>
                         ) : null}
                         <div
-                          className="mt-3 rounded-lg py-1.5 text-center text-[10px] font-bold text-white"
+                          className={`mt-3 ${previewWebBtnRadius} py-1.5 text-center text-[10px] font-bold text-white`}
                           style={{ backgroundColor: accentColor }}
                         >
                           + Guardar contacto
@@ -2262,7 +2393,7 @@ export function ProfileEditorClient({
                             return (
                               <div
                                 key={`web-${tile.label}-${idx}`}
-                                className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 ${
+                                className={`flex items-center gap-1.5 ${previewWebBtnRadius} border px-2 py-1.5 ${
                                   isDarkPreview
                                     ? "border-[#27272A] bg-[#18181B]"
                                     : "border-slate-200 bg-[#F8FAFC]"
