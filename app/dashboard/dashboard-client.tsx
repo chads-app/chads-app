@@ -3,14 +3,20 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   ArrowUpRight,
   Check,
   Clock,
+  Contact2,
   Copy,
+  CreditCard,
   Nfc,
   RefreshCw,
   Search,
+  Sparkles,
   Terminal,
+  UserCircle2,
+  Users,
 } from "lucide-react";
 import { PolarisShell } from "@/components/polaris-shell";
 import { hasPlanFeature } from "@/lib/plans/entitlements";
@@ -78,7 +84,15 @@ export function DashboardClient({
   const [logStaffFilter, setLogStaffFilter] = useState("all");
 
   const idOrigin = `https://${initialSnapshot.idDomain}`;
-  const { kpis, org } = initialSnapshot;
+  const { kpis, org, profileSummary } = initialSnapshot;
+  const profileHandle = profileSummary?.handle ?? org.slug;
+  const profilePublicUrl = `${idOrigin}/u/${profileHandle}`;
+  const profileInitials =
+    (profileSummary?.displayName || org.name)
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? "")
+      .join("") || "CH";
 
   const filteredRows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -171,34 +185,383 @@ export function DashboardClient({
       mode={initialSnapshot.mode}
       searchValue={search}
       onSearchChange={setSearch}
-      headerTitle="Atribución Enterprise"
-      headerMeta={`Ventana ${org.attributionWindowDays}d · Comisión ${(org.commissionRate * 100).toFixed(0)}%`}
+      headerTitle={
+        hasPlanFeature(org.planTier, "omniPhygital")
+          ? "Atribución Enterprise"
+          : "Inicio"
+      }
+      headerMeta={
+        hasPlanFeature(org.planTier, "omniPhygital")
+          ? `Ventana ${org.attributionWindowDays}d · Comisión ${(org.commissionRate * 100).toFixed(0)}%`
+          : org.name
+      }
       headerStatus={initialSnapshot.mode === "live" ? "Activo" : "Demo"}
     >
       {!hasPlanFeature(org.planTier, "omniPhygital") ? (
-        <div className="rounded-2xl border border-polaris-border bg-white p-8 text-center shadow-polaris">
-          <h1 className="text-lg font-semibold text-polaris-ink">
-            Chads Enterprise — Atribución en Tienda + Online
-          </h1>
-          <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-polaris-muted">
-            Tu plan actual no incluye atribución de órdenes Tiendanube/Shopify ni
-            la consola técnica <code className="font-mono">$ chads dev</code>.
-            Puedes usar tus herramientas activas desde la barra lateral o
-            cotizar Chads Enterprise cuando lo necesites.
-          </p>
-          <div className="mt-5 flex justify-center gap-2.5">
-            <Link
-              href="/dashboard/profile"
-              className="rounded-lg border border-polaris-borderStrong bg-white px-4 py-2 text-xs font-medium text-polaris-ink hover:bg-polaris-canvas"
-            >
-              Ir a Mi Perfil Digital
-            </Link>
-            <Link
-              href="/contact"
-              className="rounded-lg bg-chads-accent px-4 py-2 text-xs font-semibold text-white hover:bg-chads-accentHover"
-            >
-              Cotizar Chads Enterprise
-            </Link>
+        <div className="space-y-4">
+          {/* Header Row */}
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                Inicio ·{" "}
+                {org.planTier === "free"
+                  ? "Chad Free (Sin costo)"
+                  : org.planTier === "solo"
+                    ? "Chad Solo"
+                    : "Chad Teams"}
+              </p>
+              <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
+                Mi Resumen
+              </h1>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => copyText("profile-link", profilePublicUrl)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[12.5px] font-bold text-[#111111] transition-colors hover:bg-slate-50"
+              >
+                {copiedId === "profile-link" ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <span>Liga copiada</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5 text-slate-500" />
+                    <span>Copiar liga</span>
+                  </>
+                )}
+              </button>
+              <a
+                href={profilePublicUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-[12.5px] font-bold text-white shadow-[0_6px_16px_-6px_rgba(255,85,0,0.6)] transition-colors hover:bg-[#C2410C]"
+              >
+                <span>Ver perfil</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Plan-Specific KPIs */}
+          {org.planTier === "free" ? (
+            <section className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-[#FF5500]/40 bg-white px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF5500]" />
+                  Vistas y escaneos QR
+                </p>
+                <p className="mt-1.5 text-[26px] font-black tracking-tight text-[#111111]">
+                  {(profileSummary?.viewsCount ?? 0).toLocaleString("es-MX")}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Contactos guardados
+                </p>
+                <p className="mt-1.5 text-[26px] font-black tracking-tight text-[#111111]">
+                  {(profileSummary?.vcardDownloadsCount ?? 0).toLocaleString("es-MX")}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Tu plan actual
+                </p>
+                <p className="mt-1.5 flex items-center gap-2 text-[22px] font-black tracking-tight text-[#111111]">
+                  <span>Chad Free</span>
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10.5px] font-black text-emerald-700">
+                    GRATIS
+                  </span>
+                </p>
+              </div>
+            </section>
+          ) : (
+            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-[#FF5500]/40 bg-white px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF5500]" />
+                  Vistas del perfil
+                </p>
+                <p className="mt-1.5 text-[26px] font-black tracking-tight text-[#111111]">
+                  {(profileSummary?.viewsCount ?? 0).toLocaleString("es-MX")}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                  Escaneos de tarjetas
+                </p>
+                <p className="mt-1.5 text-[26px] font-black tracking-tight text-[#111111]">
+                  {kpis.totalTaps.toLocaleString("es-MX")}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Contactos en CRM
+                </p>
+                <p className="mt-1.5 text-[26px] font-black tracking-tight text-[#111111]">
+                  {(profileSummary?.leadsCount ?? 0).toLocaleString("es-MX")}
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+                <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-500">
+                  <span className="h-1.5 w-1.5 rounded-full bg-violet-500" />
+                  Tarjetas activas
+                </p>
+                <p className="mt-1.5 text-[26px] font-black tracking-tight text-[#111111]">
+                  {(profileSummary?.activeCardsCount ?? 0).toLocaleString("es-MX")}
+                </p>
+              </div>
+            </section>
+          )}
+
+          {/* Main Single-Fold 2-Column Row: Profile Card + Contextual Growth Card */}
+          <div className="grid gap-4 lg:grid-cols-12">
+            {/* Left (7 cols): Active Profile & Quick Actions */}
+            <section className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] lg:col-span-7">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-[14px] font-black text-[#111111]">
+                    Tu Perfil Digital
+                  </h2>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Publicado
+                  </span>
+                </div>
+
+                <div className="mt-4 flex items-center gap-4 rounded-2xl border border-slate-100 bg-[#F8FAFC] p-4">
+                  {profileSummary?.avatarUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={profileSummary.avatarUrl}
+                      alt={profileSummary.displayName}
+                      className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-white shadow-xs"
+                    />
+                  ) : (
+                    <div
+                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-base font-black text-white shadow-xs"
+                      style={{
+                        backgroundColor: profileSummary?.accentColor || "#FF5500",
+                      }}
+                    >
+                      {profileInitials}
+                    </div>
+                  )}
+
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[16px] font-black text-[#111111]">
+                      {profileSummary?.displayName ?? org.name}
+                    </p>
+                    <p className="truncate text-[12.5px] text-slate-500">
+                      {[profileSummary?.jobTitle, profileSummary?.companyName]
+                        .filter(Boolean)
+                        .join(" · ") || "Configura tu puesto y empresa en Mi Perfil"}
+                    </p>
+                    <p className="mt-1 truncate font-mono text-[11.5px] font-semibold text-[#FF5500]">
+                      {initialSnapshot.idDomain}/u/{profileHandle}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Plan-relevant Quick Links */}
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                <Link
+                  href="/dashboard/profile"
+                  className="inline-flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12.5px] font-bold text-[#111111] transition-colors hover:border-[#FF5500] hover:bg-[#FFF5F0]/40"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <UserCircle2 className="h-4 w-4 text-[#FF5500]" />
+                    Editar Mi Perfil
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                </Link>
+
+                <Link
+                  href="/dashboard/assistant"
+                  className="inline-flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12.5px] font-bold text-[#111111] transition-colors hover:border-[#FF5500] hover:bg-[#FFF5F0]/40"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Sparkles className="h-4 w-4 text-[#FF5500]" />
+                    Agente Chads (IA)
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                </Link>
+
+                {org.planTier !== "free" ? (
+                  <>
+                    <Link
+                      href="/dashboard/my-card"
+                      className="inline-flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12.5px] font-bold text-[#111111] transition-colors hover:border-[#FF5500] hover:bg-[#FFF5F0]/40"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <CreditCard className="h-4 w-4 text-[#FF5500]" />
+                        Mis Tarjetas
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                    </Link>
+
+                    <Link
+                      href={
+                        org.planTier === "teams"
+                          ? "/dashboard/team"
+                          : "/dashboard/crm"
+                      }
+                      className="inline-flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[12.5px] font-bold text-[#111111] transition-colors hover:border-[#FF5500] hover:bg-[#FFF5F0]/40"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        {org.planTier === "teams" ? (
+                          <Users className="h-4 w-4 text-[#FF5500]" />
+                        ) : (
+                          <Contact2 className="h-4 w-4 text-[#FF5500]" />
+                        )}
+                        {org.planTier === "teams"
+                          ? "Panel de Equipo"
+                          : "Contactos CRM"}
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                    </Link>
+                  </>
+                ) : null}
+              </div>
+            </section>
+
+            {/* Right (5 cols): Contextual Growth Card */}
+            <section className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-[#111111] p-5 text-white shadow-lg lg:col-span-5">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#FF5500]/25 blur-3xl"
+              />
+
+              <div className="relative">
+                {org.planTier === "free" ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5500]/20 px-2.5 py-0.5 text-[10.5px] font-black uppercase tracking-wider text-[#FF7A33]">
+                      <Sparkles className="h-3 w-3" />
+                      Crece tu cuenta
+                    </span>
+                    <h2 className="mt-2.5 text-[20px] font-black leading-tight tracking-tight text-white">
+                      Pasa a Chad Solo
+                    </h2>
+                    <p className="mt-1 text-[13px] font-bold text-[#FF7A33]">
+                      $99 MXN / mes · o $990/año (2 meses gratis)
+                    </p>
+                    <ul className="mt-3.5 space-y-2 text-[12.5px] text-zinc-200">
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
+                        <span>
+                          <strong>Sin reimprimir tarjetas jamás:</strong> tarjeta física ($499 pago único) con el 1er mes incluido.
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
+                        <span>
+                          <strong>CRM con tus registros en Chads</strong> para dar seguimiento a cada prospecto.
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
+                        <span>
+                          <strong>Captura con IA (50 escaneos/mes)</strong> tomando foto a tarjetas de presentación.
+                        </span>
+                      </li>
+                    </ul>
+                  </>
+                ) : org.planTier === "solo" ? (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF5500]/20 px-2.5 py-0.5 text-[10.5px] font-black uppercase tracking-wider text-[#FF7A33]">
+                      <Users className="h-3 w-3" />
+                      Para equipos y eventos
+                    </span>
+                    <h2 className="mt-2.5 text-[20px] font-black leading-tight tracking-tight text-white">
+                      Crece a Chad Teams
+                    </h2>
+                    <p className="mt-1 text-[13px] font-bold text-[#FF7A33]">
+                      $890 MXN / mes · o $8,900/año (2 meses gratis)
+                    </p>
+                    <ul className="mt-3.5 space-y-2 text-[12.5px] text-zinc-200">
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
+                        <span>
+                          Preparamos tu operación con diseño para Expos, Restaurantes, Ventas en mostrador o networking.
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
+                        <span>
+                          Reasigna tarjetas en 1 clic si cambia un vendedor y comparte el CRM con tu equipo.
+                        </span>
+                      </li>
+                    </ul>
+                  </>
+                ) : (
+                  <>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10.5px] font-black uppercase tracking-wider text-zinc-200">
+                      A la medida
+                    </span>
+                    <h2 className="mt-2.5 text-[20px] font-black leading-tight tracking-tight text-white">
+                      Chads Enterprise
+                    </h2>
+                    <p className="mt-1 text-[12.5px] text-zinc-300">
+                      Para cadenas, +50 tarjetas o marcas con tienda física y Shopify / Tiendanube.
+                    </p>
+                    <ul className="mt-3.5 space-y-2 text-[12.5px] text-zinc-200">
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
+                        <span>
+                          Atribución de ventas online por sucursal y vendedor.
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
+                        <span>
+                          Implementación llave en mano y acompañamiento dedicado.
+                        </span>
+                      </li>
+                    </ul>
+                  </>
+                )}
+              </div>
+
+              <div className="relative mt-5 flex flex-wrap items-center gap-2">
+                <Link
+                  href={
+                    org.planTier === "free"
+                      ? "/store?plan=solo"
+                      : org.planTier === "solo"
+                        ? "/store?plan=teams"
+                        : "/contact"
+                  }
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_10px_24px_-8px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
+                >
+                  <span>
+                    {org.planTier === "free"
+                      ? "Crecer a Chad Solo"
+                      : org.planTier === "solo"
+                        ? "Crecer a Chad Teams"
+                        : "Cotizar con asesor"}
+                  </span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/precios"
+                  className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-[12px] font-bold text-white transition-colors hover:bg-white/10"
+                >
+                  Ver planes
+                </Link>
+              </div>
+            </section>
           </div>
         </div>
       ) : (

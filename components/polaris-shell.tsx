@@ -57,7 +57,7 @@ const DEFAULT_HEADER_TITLES: Record<PolarisNavKey, string> = {
   "my-card": "Mis Tarjetas",
   crm: "Contactos",
   team: "Equipo",
-  overview: "Resumen Enterprise",
+  overview: "Inicio",
   orders: "Pedidos",
   "admin-inventory": "Inventario NFC",
   "admin-blog": "Blog",
@@ -285,6 +285,15 @@ export function PolarisShell({
           <nav className={`space-y-1 pb-4 pt-1 ${collapsed ? "px-2" : "px-3"}`}>
             {navItem(
               {
+                key: "overview",
+                href: "/dashboard",
+                label: "Inicio",
+                Icon: LayoutDashboard,
+              },
+              collapsed
+            )}
+            {navItem(
+              {
                 key: "assistant",
                 href: "/dashboard/assistant",
                 label: "Agente Chads",
@@ -330,19 +339,6 @@ export function PolarisShell({
                     label: "Equipo",
                     Icon: Users,
                     locked: !canTeams,
-                  },
-                  collapsed
-                )
-              : null}
-
-            {canOmni || planTier === "omni"
-              ? navItem(
-                  {
-                    key: "overview",
-                    href: "/dashboard",
-                    label: "Resumen Enterprise",
-                    Icon: LayoutDashboard,
-                    locked: !canOmni,
                   },
                   collapsed
                 )
@@ -494,12 +490,12 @@ export function PolarisShell({
                   href={
                     isDemoSession
                       ? `/demo/acquire?plan=${planTier}`
-                      : `/store?plan=${planTier === "free" ? "solo" : planTier}`
+                      : `/store?plan=${planTier === "teams" ? "teams" : "solo"}`
                   }
                   onClick={() => setMobileMenuOpen(false)}
                   className="rounded-md bg-white px-2 py-1 text-center text-[11px] font-bold text-[#111111] shadow-2xs transition-colors hover:text-[#FF5500]"
                 >
-                  Pedir NFC
+                  Pedir tarjeta
                 </Link>
                 <Link
                   href="/dashboard/plans"

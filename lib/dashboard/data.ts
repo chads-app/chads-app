@@ -60,6 +60,20 @@ export interface TagPerformanceRow {
   staffCommissionMxn: number;
 }
 
+export interface DashboardProfileSummary {
+  handle: string;
+  displayName: string;
+  jobTitle: string | null;
+  companyName: string | null;
+  avatarUrl: string | null;
+  accentColor: string;
+  viewsCount: number;
+  vcardDownloadsCount: number;
+  leadsCount: number;
+  activeCardsCount: number;
+  isPublic: boolean;
+}
+
 export interface DashboardSnapshot {
   mode: "live" | "demo";
   demoReason?: string;
@@ -77,6 +91,7 @@ export interface DashboardSnapshot {
     whatsappDefaultNumber: string | null;
   };
   idDomain: string;
+  profileSummary: DashboardProfileSummary | null;
   kpis: {
     totalTaps: number;
     verifiedTaps: number;
@@ -190,6 +205,19 @@ function buildDemoSnapshot(reason: string): DashboardSnapshot {
       whatsappDefaultNumber: "+525512345678",
     },
     idDomain,
+    profileSummary: {
+      handle: "chads-demo",
+      displayName: "Chads Demo Brand",
+      jobTitle: "Dirección Comercial",
+      companyName: "Chads Demo Brand",
+      avatarUrl: null,
+      accentColor: "#FF5500",
+      viewsCount: 148,
+      vcardDownloadsCount: 42,
+      leadsCount: 38,
+      activeCardsCount: rows.length,
+      isPublic: true,
+    },
     kpis: {
       totalTaps,
       verifiedTaps,
@@ -343,38 +371,58 @@ export async function loadDashboardForSession(
       : null) ??
     orgs[0];
 
-  const [storesRes, tagsRes, tapsRes, identitiesRes, conversionsRes] =
-    await Promise.all([
-      supabase
-        .from("stores")
-        .select("id, name, city")
-        .eq("org_id", org.id)
-        .order("name", { ascending: true }),
-      supabase
-        .from("nfc_tags")
-        .select(
-          "id, tag_code, store_id, staff_name, flow_mode, destination_url, whatsapp_number, incentive_title, incentive_code, is_active"
-        )
-        .eq("org_id", org.id)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("tap_events")
-        .select(
-          "id, tag_id, store_id, chads_pid, claim_code, is_verified_tap, chip_counter, device_os, created_at"
-        )
-        .eq("org_id", org.id)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("identity_graph")
-        .select("chads_pid, email, phone, source")
-        .eq("org_id", org.id),
-      supabase
-        .from("attributed_conversions")
-        .select(
-          "tag_id, tap_event_id, external_order_id, platform, order_total, staff_commission, time_to_convert_hours"
-        )
-        .eq("org_id", org.id),
-    ]);
+  const [
+    storesRes,
+    tagsRes,
+    tapsRes,
+    identitiesRes,
+    conversionsRes,
+    profileRes,
+    leadsCountRes,
+  ] = await Promise.all([
+    supabase
+      .from("stores")
+      .select("id, name, city")
+      .eq("org_id", org.id)
+      .order("name", { ascending: true }),
+    supabase
+      .from("nfc_tags")
+      .select(
+        "id, tag_code, store_id, staff_name, flow_mode, destination_url, whatsapp_number, incentive_title, incentive_code, is_active"
+      )
+      .eq("org_id", org.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("tap_events")
+      .select(
+        "id, tag_id, store_id, chads_pid, claim_code, is_verified_tap, chip_counter, device_os, created_at"
+      )
+      .eq("org_id", org.id)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("identity_graph")
+      .select("chads_pid, email, phone, source")
+      .eq("org_id", org.id),
+    supabase
+      .from("attributed_conversions")
+      .select(
+        "tag_id, tap_event_id, external_order_id, platform, order_total, staff_commission, time_to_convert_hours"
+      )
+      .eq("org_id", org.id),
+    supabase
+      .from("digital_profiles")
+      .select(
+        "handle, display_name, job_title, company_name, avatar_url, accent_color, views_count, vcard_downloads_count, is_public"
+      )
+      .eq("org_id", org.id)
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("crm_leads")
+      .select("id", { count: "exact", head: true })
+      .eq("org_id", org.id),
+  ]);
 
   const stores = storesRes.data ?? [];
   const tags = tagsRes.data ?? [];
@@ -523,6 +571,24 @@ export async function loadDashboardForSession(
     };
   });
 
+  const profileRow = profileRes.data ?? null;
+  const activeCardsCount = tags.filter((t) => t.is_active).length;
+  const profileSummary: DashboardProfileSummary | null = profileRow
+    ? {
+        handle: profileRow.handle,
+        displayName: profileRow.display_name || org.name,
+        jobTitle: profileRow.job_title ?? null,
+        companyName: profileRow.company_name ?? org.name,
+        avatarUrl: profileRow.avatar_url ?? null,
+        accentColor: profileRow.accent_color ?? org.brand_color ?? "#FF5500",
+        viewsCount: Number(profileRow.views_count ?? 0),
+        vcardDownloadsCount: Number(profileRow.vcard_downloads_count ?? 0),
+        leadsCount: Number(leadsCountRes.count ?? 0),
+        activeCardsCount,
+        isPublic: Boolean(profileRow.is_public),
+      }
+    : null;
+
   return {
     status: "ready",
     snapshot: {
@@ -541,6 +607,7 @@ export async function loadDashboardForSession(
         whatsappDefaultNumber: org.whatsapp_default_number ?? null,
       },
       idDomain,
+      profileSummary,
       kpis: {
         totalTaps,
         verifiedTaps,
