@@ -295,9 +295,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   {
     sku: "CHADS-CUSTOM-SOLO",
     name: "Servicio de Personalización · Chad Solo",
-    tagline: "Grabado láser con tu nombre o logotipo",
+    tagline: "Personalización con tu logo y nombre en la tarjeta",
     description:
-      "Personalización individual de tu tarjeta o llavero CHADS con tu nombre, marca o logotipo.",
+      "Personalización individual de tu tarjeta o llavero CHADS con el logo de tu empresa y el nombre que aparecerá en la tarjeta.",
     priceMxn: 149,
     planTier: "solo",
     deviceType: "service",
@@ -306,7 +306,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     lengthCm: 1,
     widthCm: 1,
     heightCm: 1,
-    features: ["Grabado láser o impresión personalizada en tu dispositivo Solo"],
+    features: ["Logo de empresa y nombre personalizado en tu tarjeta o llavero"],
   },
   {
     sku: "CHADS-CUSTOM-TEAMS",
