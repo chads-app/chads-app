@@ -22,5 +22,9 @@ export default async function DashboardPage({
     redirect("/onboarding");
   }
 
+  if (result.snapshot.org.planTier === "free") {
+    redirect("/dashboard/profile");
+  }
+
   return <DashboardClient initialSnapshot={result.snapshot} />;
 }

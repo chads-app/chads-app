@@ -283,15 +283,17 @@ export function PolarisShell({
 
           {/* Flat Clean Navigation */}
           <nav className={`space-y-1 pb-4 pt-1 ${collapsed ? "px-2" : "px-3"}`}>
-            {navItem(
-              {
-                key: "overview",
-                href: "/dashboard",
-                label: "Inicio",
-                Icon: LayoutDashboard,
-              },
-              collapsed
-            )}
+            {planTier !== "free"
+              ? navItem(
+                  {
+                    key: "overview",
+                    href: "/dashboard",
+                    label: "Inicio",
+                    Icon: LayoutDashboard,
+                  },
+                  collapsed
+                )
+              : null}
             {navItem(
               {
                 key: "assistant",

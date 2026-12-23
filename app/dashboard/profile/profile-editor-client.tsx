@@ -1954,11 +1954,41 @@ export function ProfileEditorClient({
             </div>
           </section>
 
-          {/* RIGHT CARD: Vista Previa compacta (cabe 100% en 1 fold) */}
-          <section
-            data-tour="profile-preview"
-            className="flex flex-col items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)] lg:col-span-5"
-          >
+          {/* RIGHT COLUMN: Upgrade Banner (Free) + Vista Previa compacta */}
+          <div className="flex flex-col gap-3 lg:col-span-5">
+            {org.planTier === "free" ? (
+              <div className="relative overflow-hidden rounded-2xl bg-[#111111] px-4 py-3 text-white shadow-md">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-[#FF5500]/30 blur-2xl"
+                />
+                <div className="relative flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#FF7A33]">
+                      <Sparkles className="h-3 w-3" />
+                      Crece tu cuenta
+                    </p>
+                    <p className="mt-0.5 text-[13.5px] font-black leading-snug text-white">
+                      Pasa a Chad Solo · $99/mes
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-zinc-300">
+                      Tarjeta física sin reimprimir + CRM + 50 escaneos con IA
+                    </p>
+                  </div>
+                  <Link
+                    href="/store?plan=solo"
+                    className="shrink-0 rounded-xl bg-[#FF5500] px-3.5 py-2 text-[11.5px] font-bold text-white shadow-[0_6px_16px_-6px_rgba(255,85,0,0.7)] transition-colors hover:bg-[#C2410C]"
+                  >
+                    Mejorar →
+                  </Link>
+                </div>
+              </div>
+            ) : null}
+
+            <section
+              data-tour="profile-preview"
+              className="flex flex-1 flex-col items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]"
+            >
             <div className="flex w-full items-center justify-between gap-2">
               <h2 className="text-sm font-black text-[#111111]">
                 Vista Previa
@@ -2468,7 +2498,8 @@ export function ProfileEditorClient({
                 Descargar QR
               </button>
             </div>
-          </section>
+            </section>
+          </div>
         </div>
 
         {/* Agenda Chads — Próximas Citas Agendadas */}
