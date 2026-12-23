@@ -22,6 +22,7 @@ export function PlansClient({
 }) {
   const router = useRouter();
   const [currentTier, setCurrentTier] = useState<PlanTier>(org.planTier);
+  const [billing, setBilling] = useState<"monthly" | "annual">("monthly");
   const [updatingTier, setUpdatingTier] = useState<PlanTier | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,13 +94,42 @@ export function PlansClient({
             </p>
           </div>
 
-          <Link
-            href={`/store?plan=${currentTier === "free" ? "solo" : currentTier}`}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#111111] px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-black"
-          >
-            <ShoppingBag className="h-4 w-4 text-[#FF5500]" />
-            <span>Pedir hardware NFC</span>
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center rounded-full border border-slate-200 bg-white p-1 text-[12px] font-bold">
+              <button
+                type="button"
+                onClick={() => setBilling("monthly")}
+                className={`rounded-full px-3 py-1 transition-all ${
+                  billing === "monthly"
+                    ? "bg-[#111111] text-white"
+                    : "text-slate-600 hover:text-[#111111]"
+                }`}
+              >
+                Mensual
+              </button>
+              <button
+                type="button"
+                onClick={() => setBilling("annual")}
+                className={`rounded-full px-3 py-1 transition-all ${
+                  billing === "annual"
+                    ? "bg-[#FF5500] text-white"
+                    : "text-slate-600 hover:text-[#111111]"
+                }`}
+              >
+                Anual · 2 meses gratis
+              </button>
+            </div>
+
+            <Link
+              href={`/store?plan=${currentTier === "free" ? "solo" : currentTier}${
+                billing === "annual" ? "&billing=annual" : ""
+              }`}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#111111] px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-black"
+            >
+              <ShoppingBag className="h-4 w-4 text-[#FF5500]" />
+              <span>Pedir tarjetas</span>
+            </Link>
+          </div>
         </div>
 
         {feedback ? (
@@ -119,7 +149,13 @@ export function PlansClient({
             const def = PLAN_CONFIG[tier];
             const isCurrent = currentTier === tier;
             const isBusy = updatingTier === tier;
-            const [priceValue, priceUnit] = def.priceLabel.split(" / ");
+            const isFree = tier === "free";
+            const isAnnual = billing === "annual" && !isFree;
+            const displayPrice = isFree
+              ? "$0"
+              : isAnnual
+                ? `$${def.annualPriceMxn.toLocaleString("es-MX")}`
+                : `$${def.monthlyPriceMxn.toLocaleString("es-MX")}`;
 
             return (
               <div
@@ -140,6 +176,10 @@ export function PlansClient({
                         <Sparkles className="h-3 w-3" />
                         Actual
                       </span>
+                    ) : isFree ? (
+                      <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10.5px] font-black text-white">
+                        GRATIS
+                      </span>
                     ) : null}
                   </div>
 
@@ -149,12 +189,17 @@ export function PlansClient({
 
                   <div className="mt-4 flex items-baseline gap-1">
                     <span className="text-[28px] font-black tracking-[-0.03em] text-[#111111]">
-                      {priceValue.replace(" MXN", "")}
+                      {displayPrice}
                     </span>
                     <span className="text-[12px] font-bold text-slate-500">
-                      MXN / {priceUnit ?? "mes"}
+                      {isFree ? "MXN · Sin costo" : isAnnual ? "MXN / año" : "MXN / mes"}
                     </span>
                   </div>
+                  {isAnnual ? (
+                    <p className="mt-1 text-[11px] font-bold text-emerald-700">
+                      Ahorras ${def.annualSavingsMxn.toLocaleString("es-MX")} · 2 meses gratis
+                    </p>
+                  ) : null}
 
                   <p className="mt-3 border-t border-slate-100 pt-3 text-[13px] leading-relaxed text-slate-600">
                     {def.tagline}
@@ -198,10 +243,12 @@ export function PlansClient({
 
                   {tier !== "free" ? (
                     <Link
-                      href={`/store?plan=${tier}`}
+                      href={`/store?plan=${tier}${
+                        billing === "annual" ? "&billing=annual" : ""
+                      }`}
                       className="block w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-[12px] font-bold text-[#111111] transition-colors hover:border-[#111111] hover:bg-slate-50"
                     >
-                      Configurar hardware {def.shortName}
+                      Configurar pedido {def.shortName}
                     </Link>
                   ) : null}
                 </div>

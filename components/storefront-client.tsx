@@ -89,11 +89,12 @@ const CFDI_USES = [
 const PLAN_TABS: Array<{
   id: PaidPlanKey;
   name: string;
-  priceNote: string;
+  monthlyNote: string;
+  annualNote: string;
 }> = [
-  { id: "solo", name: "Chad Solo", priceNote: "$199/mes" },
-  { id: "teams", name: "Chad Teams", priceNote: "$890/mes" },
-  { id: "omni", name: "Omni Chad", priceNote: "$2,490/mes" },
+  { id: "solo", name: "Chad Solo", monthlyNote: "$99/mes", annualNote: "$990/año" },
+  { id: "teams", name: "Chad Teams", monthlyNote: "$890/mes", annualNote: "$8,900/año" },
+  { id: "omni", name: "Omni Chad", monthlyNote: "$2,490/mes", annualNote: "$24,900/año" },
 ];
 
 function formatMxn(amount: number): string {
@@ -125,8 +126,11 @@ export function StorefrontClient() {
   const router = useRouter();
   const logoInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Active plan
+  // Active plan & billing cycle
   const [selectedPlan, setSelectedPlan] = useState<PaidPlanKey>("solo");
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">(
+    "monthly"
+  );
 
   // Card customization: Black or White + Logo + Backup QR + Optional engraving
   const [selectedFinish, setSelectedFinish] = useState<
@@ -198,6 +202,11 @@ export function StorefrontClient() {
     const planParam = (params.get("plan") ?? params.get("tier") ?? "").toLowerCase();
     if (planParam === "solo" || planParam === "teams" || planParam === "omni") {
       setSelectedPlan(planParam);
+    }
+
+    const billingParam = (params.get("billing") ?? "").toLowerCase();
+    if (billingParam === "annual" || billingParam === "anual") {
+      setBillingCycle("annual");
     }
 
     const companyParam = params.get("company")?.trim();
@@ -283,6 +292,7 @@ export function StorefrontClient() {
     if (selectedPlan === "solo") {
       pushSku("CHADS-SOLO-CARD", soloCards);
       pushSku("CHADS-SOLO-KEYCHAIN", soloKeychains);
+      if (billingCycle === "annual") pushSku("CHADS-ANNUAL-SOLO", 1);
       if (wantsCustomization) pushSku("CHADS-CUSTOM-SOLO", 1);
     } else if (selectedPlan === "teams") {
       pushSku(
@@ -293,9 +303,13 @@ export function StorefrontClient() {
       );
       pushSku("CHADS-TEAMS-EXTRA-CARD", teamsExtraCards);
       pushSku("CHADS-TEAMS-EXTRA-KEYCHAIN", teamsExtraKeychains);
+      if (billingCycle === "annual") pushSku("CHADS-ANNUAL-TEAMS", 1);
       if (wantsCustomization) pushSku("CHADS-CUSTOM-TEAMS", 1);
     } else {
-      pushSku("CHADS-OMNI-LICENSE", 1);
+      pushSku(
+        billingCycle === "annual" ? "CHADS-ANNUAL-OMNI" : "CHADS-OMNI-LICENSE",
+        1
+      );
       pushSku("CHADS-OMNI-CARD", omniCards);
       pushSku("CHADS-OMNI-TOTEM", omniTotems);
       pushSku("CHADS-OMNI-KEYCHAIN", omniKeychains);
@@ -305,6 +319,7 @@ export function StorefrontClient() {
     return list;
   }, [
     selectedPlan,
+    billingCycle,
     soloCards,
     soloKeychains,
     teamsBaseType,
@@ -532,7 +547,7 @@ export function StorefrontClient() {
               <ChadsLogo variant="lockup" size="sm" />
             </Link>
             <Link
-              href="/#precios"
+              href="/precios"
               className="hidden items-center gap-1 text-xs font-bold text-slate-500 hover:text-[#111111] sm:inline-flex"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -561,7 +576,7 @@ export function StorefrontClient() {
                       active ? "text-white/90" : "text-slate-400"
                     }`}
                   >
-                    {tab.priceNote}
+                    {billingCycle === "annual" ? tab.annualNote : tab.monthlyNote}
                   </span>
                 </button>
               );
@@ -602,7 +617,9 @@ export function StorefrontClient() {
                 }`}
               >
                 <div>{tab.name}</div>
-                <div className="text-[10px] opacity-85">{tab.priceNote}</div>
+                <div className="text-[10px] opacity-85">
+                  {billingCycle === "annual" ? tab.annualNote : tab.monthlyNote}
+                </div>
               </button>
             );
           })}
@@ -920,8 +937,43 @@ export function StorefrontClient() {
               onSubmit={handleCheckoutSubmit}
               className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]"
             >
-              {/* Compact Order Summary */}
+              {/* Compact Order Summary + Mensual / Anual Switch */}
               <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] px-3.5 py-2.5 text-xs">
+                <div className="mb-2 flex items-center justify-between gap-2 border-b border-slate-200/70 pb-2">
+                  <span className="text-[11px] font-bold text-slate-600">
+                    {selectedPlan === "solo" && billingCycle === "monthly"
+                      ? "Incluye 1er mes gratis · luego $99/mes"
+                      : selectedPlan === "teams" && billingCycle === "monthly"
+                        ? "Incluye 1er mes · luego $890/mes"
+                        : billingCycle === "annual"
+                          ? "Anualidad incluida · 2 meses gratis"
+                          : "Plan mensual activo"}
+                  </span>
+                  <div className="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white p-0.5 text-[10.5px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setBillingCycle("monthly")}
+                      className={`rounded-full px-2.5 py-0.5 transition-colors ${
+                        billingCycle === "monthly"
+                          ? "bg-[#111111] text-white"
+                          : "text-slate-500 hover:text-[#111111]"
+                      }`}
+                    >
+                      Mensual
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBillingCycle("annual")}
+                      className={`rounded-full px-2.5 py-0.5 transition-colors ${
+                        billingCycle === "annual"
+                          ? "bg-[#FF5500] text-white"
+                          : "text-slate-600 hover:text-[#111111]"
+                      }`}
+                    >
+                      Anual (2m gratis)
+                    </button>
+                  </div>
+                </div>
                 <div className="space-y-1">
                   {lineItems.map((item) => (
                     <div

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Check,
   CheckCircle2,
   CreditCard,
   ShieldCheck,
@@ -15,7 +14,7 @@ import {
 import { ChadsLogo } from "@/components/chads-logo";
 import { ChadStoryVideo } from "@/components/chad-story-video";
 import { HeroChadCards } from "@/components/hero-chad-cards";
-import { PLAN_CONFIG, PLAN_TIERS, type PlanTier } from "@/lib/plans/entitlements";
+import { PricingSection } from "@/components/pricing-section";
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -60,67 +59,6 @@ const BENEFITS = [
     icon: ShieldCheck,
   },
 ];
-
-const PLAN_PURCHASE_META: Record<
-  PlanTier,
-  {
-    badge?: string;
-    highlighted?: boolean;
-    hardwareNote: string;
-    highlights: string[];
-    ctaLabel: string;
-    href: string;
-  }
-> = {
-  free: {
-    hardwareNote: "100% digital · Registro inmediato",
-    highlights: [
-      "Tu enlace personal (id.chads.mx/u/tu-nombre) y código QR",
-      "Botones directos a WhatsApp, teléfono, correo y redes",
-      "Tus clientes guardan tu contacto en su celular en 1 toque",
-      "Portada, foto, color y tema totalmente personalizables",
-    ],
-    ctaLabel: "Crear cuenta gratis",
-    href: "/register?plan=free",
-  },
-  solo: {
-    badge: "Más popular",
-    highlighted: true,
-    hardwareNote: "Elige tarjeta o llavero NFC · Personalización opcional",
-    highlights: [
-      "Todo lo de Chad Free + Mini CRM para dar seguimiento a clientes",
-      "Elige 1 tarjeta NFC ($499) o llavero NFC ($399) sin reimprimir jamás",
-      "Captura los datos de cada persona que escanea tu tarjeta",
-      "Servicio opcional de personalización con tu nombre o marca (+$149)",
-    ],
-    ctaLabel: "Configurar y comprar",
-    href: "/store?plan=solo",
-  },
-  teams: {
-    badge: "Equipos B2B",
-    hardwareNote: "Incluye mínimo 10 tarjetas o llaveros + extras",
-    highlights: [
-      "Incluye mínimo 10 tarjetas o llaveros NFC (agrega extras cuando quieras)",
-      "Reasigna tarjetas en 1 clic si cambia un vendedor, sin reimprimir",
-      "Todos los contactos de tu equipo en un CRM compartido y medible",
-      "Servicio opcional de personalización con logo y nombres del equipo",
-    ],
-    ctaLabel: "Configurar equipo",
-    href: "/store?plan=teams",
-  },
-  omni: {
-    badge: "Retail D2C",
-    hardwareNote: "Tarjetas, Mini Tótem y llaveros · Personalización opcional",
-    highlights: [
-      "Combina tarjetas NFC, Mini Tótem de mostrador y llaveros en tienda",
-      "Mide qué sucursal y vendedor generó cada venta en Shopify o Tiendanube",
-      "Seguimiento por WhatsApp y cálculo de comisiones en tiempo real",
-      "Servicio opcional de personalización con el branding de tu marca",
-    ],
-    ctaLabel: "Configurar Omni",
-    href: "/store?plan=omni",
-  },
-};
 
 export function LandingPage() {
   return (
@@ -442,102 +380,12 @@ export function LandingPage() {
           id="precios"
           className="scroll-mt-24 border-t border-slate-200/70 pb-20 pt-16 sm:pt-24"
         >
-          <div className="mx-auto max-w-6xl space-y-10 px-5 sm:px-8">
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="text-[12px] font-black uppercase tracking-[0.16em] text-[#FF5500]">
-                Planes y precios
-              </p>
-              <h2 className="mt-3 text-[34px] font-black tracking-[-0.03em] text-[#111111] sm:text-[42px]">
-                Elige tu plan y configura tu pedido
-              </h2>
-              <p className="mt-3 text-[16px] font-normal leading-relaxed text-slate-600">
-                Empieza gratis o elige tu plan con tarjetas, llaveros o Mini
-                Tótem NFC y servicio opcional de personalización.
-              </p>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              {PLAN_TIERS.map((tier) => {
-                const plan = PLAN_CONFIG[tier];
-                const meta = PLAN_PURCHASE_META[tier];
-                const [priceValue, priceUnit] = plan.priceLabel.split(" / ");
-
-                return (
-                  <article
-                    key={tier}
-                    className={`relative flex flex-col justify-between rounded-2xl border bg-white p-6 transition-all ${
-                      meta.highlighted
-                        ? "border-[#FF5500] shadow-[0_18px_42px_-16px_rgba(255,85,0,0.28)] ring-1 ring-[#FF5500]/20"
-                        : "border-slate-200/90 shadow-[0_8px_28px_-14px_rgba(15,23,42,0.08)] hover:border-slate-300"
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[13px] font-black uppercase tracking-[0.08em] text-[#111111]">
-                          {plan.name}
-                        </span>
-                        {meta.badge ? (
-                          <span
-                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                              meta.highlighted
-                                ? "bg-[#FF5500] text-white"
-                                : "bg-[#FFF5F0] text-[#FF5500]"
-                            }`}
-                          >
-                            {meta.badge}
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <p className="mt-2 text-[12.5px] font-normal text-slate-500">
-                        {plan.audience}
-                      </p>
-
-                      <div className="mt-5 flex items-baseline gap-1">
-                        <span className="text-[32px] font-black tracking-[-0.03em] text-[#111111]">
-                          {priceValue.replace(" MXN", "")}
-                        </span>
-                        <span className="text-[12.5px] font-bold text-slate-500">
-                          MXN / {priceUnit ?? "mes"}
-                        </span>
-                      </div>
-
-                      <p className="mt-1.5 text-[12px] font-bold leading-snug text-[#FF5500]">
-                        {meta.hardwareNote}
-                      </p>
-
-                      <p className="mt-4 border-t border-slate-100 pt-4 text-[13.5px] leading-relaxed text-slate-600">
-                        {plan.tagline}
-                      </p>
-
-                      <ul className="mt-4 space-y-2.5 text-[13px] text-slate-700">
-                        {meta.highlights.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FF5500]" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <Link
-                      href={meta.href}
-                      className={`mt-7 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-[13.5px] font-bold transition-all ${
-                        meta.highlighted
-                          ? "bg-[#FF5500] text-white shadow-[0_10px_24px_-8px_rgba(255,85,0,0.6)] hover:bg-[#C2410C]"
-                          : "border border-slate-200 bg-[#F8FAFC] text-[#111111] hover:border-[#111111] hover:bg-[#111111] hover:text-white"
-                      }`}
-                    >
-                      <span>{meta.ctaLabel}</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  </article>
-                );
-              })}
-            </div>
+          <div className="space-y-10">
+            <PricingSection />
 
             {/* Minimalist Editorial Dark Conversion Band */}
-            <div className="relative overflow-hidden rounded-3xl bg-[#111111] px-8 py-12 text-white shadow-[0_24px_60px_-20px_rgba(17,17,17,0.45)] sm:px-12 sm:py-14">
+            <div className="mx-auto max-w-6xl px-5 sm:px-8">
+              <div className="relative overflow-hidden rounded-3xl bg-[#111111] px-8 py-12 text-white shadow-[0_24px_60px_-20px_rgba(17,17,17,0.45)] sm:px-12 sm:py-14">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#FF5500]/20 blur-3xl"
@@ -573,6 +421,7 @@ export function LandingPage() {
                   </Link>
                 </div>
               </div>
+            </div>
             </div>
           </div>
         </section>

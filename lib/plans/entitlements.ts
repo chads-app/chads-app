@@ -15,6 +15,10 @@ export interface PlanDefinition {
   tagline: string;
   audience: string;
   priceLabel: string;
+  monthlyPriceMxn: number;
+  annualPriceMxn: number;
+  annualSavingsMxn: number;
+  aiScansPerMonth: number | null;
   maxNfcTags: number | null;
   maxStores: number | null;
   defaultRoute: string;
@@ -37,6 +41,10 @@ export const PLAN_CONFIG: Record<PlanTier, PlanDefinition> = {
     tagline: "Tu tarjeta de presentación digital lista para compartir en segundos.",
     audience: "Profesionales y freelancers",
     priceLabel: "$0 MXN / mes",
+    monthlyPriceMxn: 0,
+    annualPriceMxn: 0,
+    annualSavingsMxn: 0,
+    aiScansPerMonth: 0,
     maxNfcTags: 0,
     maxStores: 0,
     defaultRoute: "/dashboard/profile",
@@ -60,17 +68,21 @@ export const PLAN_CONFIG: Record<PlanTier, PlanDefinition> = {
     name: "Chad Solo",
     shortName: "Solo",
     tagline:
-      "Comparte tu perfil en un toque con NFC y guarda cada prospecto en tu CRM.",
+      "Comparte tu perfil sin volver a imprimir tarjetas y da seguimiento a tus contactos con IA.",
     audience: "Emprendedores y vendedores independientes",
-    priceLabel: "$199 MXN / mes",
+    priceLabel: "$99 MXN / mes",
+    monthlyPriceMxn: 99,
+    annualPriceMxn: 990,
+    annualSavingsMxn: 198,
+    aiScansPerMonth: 50,
     maxNfcTags: 1,
     maxStores: 1,
     defaultRoute: "/dashboard/my-card",
     highlights: [
-      "Todo lo de Chad Free + Mini CRM para dar seguimiento a clientes",
-      "Elige 1 tarjeta NFC ($499) o llavero NFC ($399) sin reimprimir jamás",
-      "Captura los datos de cada persona que escanea tu tarjeta",
-      "Servicio opcional de personalización con tu nombre o marca (+$149)",
+      "CRM basado en tus registros en Chads para dar seguimiento a cada prospecto",
+      "Sin reimprimir tarjetas físicas jamás — actualiza tus datos cuando quieras",
+      "Captura con IA (50 escaneos/mes) tomando foto a tarjetas de presentación o datos de tus contactos",
+      "Tu tarjeta física ($499 pago único) incluye el 1er mes de Chad Solo",
     ],
     features: {
       publicProfile: true,
@@ -87,16 +99,20 @@ export const PLAN_CONFIG: Record<PlanTier, PlanDefinition> = {
     shortName: "Teams",
     tagline:
       "Controla las tarjetas y contactos de todo tu equipo comercial desde un solo panel.",
-    audience: "Equipos comerciales y fuerza de ventas",
+    audience: "Equipos comerciales, expos y restaurantes",
     priceLabel: "$890 MXN / mes",
+    monthlyPriceMxn: 890,
+    annualPriceMxn: 8900,
+    annualSavingsMxn: 1780,
+    aiScansPerMonth: 500,
     maxNfcTags: 25,
     maxStores: 5,
     defaultRoute: "/dashboard/team",
     highlights: [
-      "Incluye mínimo 10 tarjetas o llaveros NFC (agrega extras cuando quieras)",
-      "Reasigna tarjetas en 1 clic si cambia un vendedor, sin reimprimir",
-      "Todos los contactos de tu equipo en un CRM compartido y medible",
-      "Servicio opcional de personalización con logo y nombres del equipo",
+      "Preparamos tu operación con diseño para Expos, Restaurantes, Ventas en mostrador o eventos de networking",
+      "Sin reimprimir tarjetas físicas jamás: reasigna en 1 clic si cambia un vendedor",
+      "CRM compartido con captura con IA y seguimiento de todo tu equipo",
+      "Personalización opcional con el logo y nombres de tu equipo",
     ],
     features: {
       publicProfile: true,
@@ -115,14 +131,18 @@ export const PLAN_CONFIG: Record<PlanTier, PlanDefinition> = {
       "Conecta tus tiendas físicas con tu e-commerce y mide qué vendedor genera cada venta online.",
     audience: "Tiendas físicas y marcas en Shopify / Tiendanube",
     priceLabel: "$2,490 MXN / mes",
+    monthlyPriceMxn: 2490,
+    annualPriceMxn: 24900,
+    annualSavingsMxn: 4980,
+    aiScansPerMonth: null,
     maxNfcTags: null,
     maxStores: null,
     defaultRoute: "/dashboard",
     highlights: [
-      "Combina tarjetas NFC, Mini Tótem de mostrador y llaveros en tienda",
+      "Combina tarjetas, Mini Tótem de mostrador y llaveros en tienda",
       "Mide qué sucursal y vendedor generó cada venta en Shopify o Tiendanube",
       "Seguimiento por WhatsApp y cálculo de comisiones en tiempo real",
-      "Servicio opcional de personalización con el branding de tu marca",
+      "Personalización opcional con el branding de tu marca",
     ],
     features: {
       publicProfile: true,

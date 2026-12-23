@@ -37,10 +37,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   // =========================================================================
   {
     sku: "CHADS-SOLO-CARD",
-    name: "Chad Solo · Tarjeta NFC",
-    tagline: "PVC mate premium con chip NTAG215 + Mini CRM",
+    name: "Chad Solo · Tarjeta física (incluye 1er mes)",
+    tagline: "Tarjeta física sin reimprimir jamás + 1er mes de Chad Solo",
     description:
-      "1 tarjeta física CHADS + licencia Chad Solo (perfil digital, 4 modos de escaneo y Mini CRM Kanban).",
+      "1 tarjeta física CHADS + 1er mes de Chad Solo (perfil digital, CRM basado en tus registros y captura con IA).",
     priceMxn: 499,
     planTier: "solo",
     deviceType: "card",
@@ -52,17 +52,17 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     badge: "Más vendida",
     popular: true,
     features: [
-      "1 Tarjeta PVC mate NTAG215 lista para usar",
-      "Plan Chad Solo + Mini CRM con Pipeline Kanban",
+      "1 Tarjeta física lista para usar sin reimprimir jamás",
+      "Incluye 1er mes de Chad Solo (después $99 MXN/mes)",
       "QR de respaldo al reverso",
     ],
   },
   {
     sku: "CHADS-SOLO-KEYCHAIN",
-    name: "Chad Solo · Llavero NFC",
-    tagline: "Resina epóxica resistente al agua + Mini CRM",
+    name: "Chad Solo · Llavero físico (incluye 1er mes)",
+    tagline: "Llavero físico resistente al agua + 1er mes de Chad Solo",
     description:
-      "1 llavero circular compacto con argolla metálica + licencia Chad Solo para compartir tu contacto en un toque.",
+      "1 llavero compacto con argolla metálica + 1er mes de Chad Solo para compartir tu contacto en un toque.",
     priceMxn: 399,
     planTier: "solo",
     deviceType: "keychain",
@@ -72,9 +72,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     widthCm: 10,
     heightCm: 2,
     features: [
-      "1 Llavero NFC NTAG215 con argolla metálica",
-      "Plan Chad Solo + Mini CRM incluido",
-      "4 modos de escaneo instantáneo",
+      "1 Llavero físico con argolla metálica",
+      "Incluye 1er mes de Chad Solo (después $99 MXN/mes)",
+      "CRM y captura con IA incluidos",
     ],
   },
   {
@@ -339,6 +339,67 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     widthCm: 1,
     heightCm: 1,
     features: ["Branding retail en tarjetas, mini tótems y llaveros del pedido"],
+  },
+
+  // =========================================================================
+  // ANUALIDADES (12 meses con 2 meses gratis)
+  // =========================================================================
+  {
+    sku: "CHADS-ANNUAL-SOLO",
+    name: "Anualidad Chad Solo (12 meses · 2 meses gratis)",
+    tagline: "CRM basado en registros + 50 escaneos IA/mes todo el año",
+    description:
+      "Suscripción anual de Chad Solo (pagas 10 meses, recibes 12 meses completos de CRM y captura con IA).",
+    priceMxn: 990,
+    planTier: "solo",
+    deviceType: "service",
+    tagsIncluded: 0,
+    weightKg: 0,
+    lengthCm: 1,
+    widthCm: 1,
+    heightCm: 1,
+    features: [
+      "12 meses de Chad Solo por $990 MXN (ahorras $198 MXN)",
+      "CRM basado en tus registros + 50 escaneos con IA al mes",
+    ],
+  },
+  {
+    sku: "CHADS-ANNUAL-TEAMS",
+    name: "Anualidad Chad Teams (12 meses · 2 meses gratis)",
+    tagline: "Operación B2B y CRM compartido todo el año",
+    description:
+      "Suscripción anual de Chad Teams (pagas 10 meses, recibes 12 meses completos para tu equipo).",
+    priceMxn: 8900,
+    planTier: "teams",
+    deviceType: "service",
+    tagsIncluded: 0,
+    weightKg: 0,
+    lengthCm: 1,
+    widthCm: 1,
+    heightCm: 1,
+    features: [
+      "12 meses de Chad Teams por $8,900 MXN (ahorras $1,780 MXN)",
+      "Operación diseñada para expos, restaurantes, mostrador y networking",
+    ],
+  },
+  {
+    sku: "CHADS-ANNUAL-OMNI",
+    name: "Anualidad Omni Chad (12 meses · 2 meses gratis)",
+    tagline: "Plataforma Phygital y atribución retail todo el año",
+    description:
+      "Suscripción anual de Omni Chad (pagas 10 meses, recibes 12 meses completos de plataforma phygital).",
+    priceMxn: 24900,
+    planTier: "omni",
+    deviceType: "service",
+    tagsIncluded: 0,
+    weightKg: 0,
+    lengthCm: 1,
+    widthCm: 1,
+    heightCm: 1,
+    features: [
+      "12 meses de Omni Chad por $24,900 MXN (ahorras $4,980 MXN)",
+      "Atribución verificada en Shopify / Tiendanube + comisiones",
+    ],
   },
 ];
 
