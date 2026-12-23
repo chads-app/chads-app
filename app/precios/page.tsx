@@ -6,7 +6,7 @@ import { PricingSection } from "@/components/pricing-section";
 export const metadata: Metadata = {
   title: "Planes y Precios — chads.mx",
   description:
-    "Empieza gratis o activa Chad Solo ($99 MXN/mes), Chad Teams o Omni Chad con opción mensual o anual con 2 meses gratis.",
+    "Empieza gratis o activa Chad Solo ($99 MXN/mes), Chad Teams ($890 MXN/mes) o Chads Enterprise a la medida, con opción anual de 2 meses gratis.",
   alternates: {
     canonical: "https://chads.mx/precios",
   },

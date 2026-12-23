@@ -87,14 +87,13 @@ const CFDI_USES = [
 ];
 
 const PLAN_TABS: Array<{
-  id: PaidPlanKey;
+  id: Exclude<PaidPlanKey, "omni">;
   name: string;
   monthlyNote: string;
   annualNote: string;
 }> = [
   { id: "solo", name: "Chad Solo", monthlyNote: "$99/mes", annualNote: "$990/año" },
   { id: "teams", name: "Chad Teams", monthlyNote: "$890/mes", annualNote: "$8,900/año" },
-  { id: "omni", name: "Omni Chad", monthlyNote: "$2,490/mes", annualNote: "$24,900/año" },
 ];
 
 function formatMxn(amount: number): string {
@@ -585,10 +584,10 @@ export function StorefrontClient() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/register?plan=free"
-              className="hidden rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50 lg:inline-flex"
+              href="/contact"
+              className="hidden rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-[#111111] hover:text-[#111111] lg:inline-flex"
             >
-              Chad Free ($0)
+              Enterprise · Cotizar
             </Link>
             <Link
               href="/login"
@@ -602,7 +601,7 @@ export function StorefrontClient() {
 
       <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
         {/* Mobile Plan Switcher */}
-        <div className="mb-3 grid grid-cols-3 gap-1.5 md:hidden">
+        <div className="mb-3 grid grid-cols-2 gap-1.5 md:hidden">
           {PLAN_TABS.map((tab) => {
             const active = selectedPlan === tab.id;
             return (

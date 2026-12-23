@@ -72,21 +72,18 @@ const PLAN_CARD_META: Record<
     showAdvisorLink: true,
   },
   omni: {
-    badge: "Retail D2C",
+    badge: "A la medida",
     badgeTone: "soft",
-    hardwareNote: "Tarjetas, Mini Tótem y llaveros combinables",
+    hardwareNote: "Proyectos +50 tarjetas o tiendas con e-commerce",
     highlights: [
-      "Combina tarjetas, Mini Tótem de mostrador y llaveros en tienda",
-      "Mide qué sucursal y vendedor generó cada venta en Shopify o Tiendanube",
-      "Seguimiento por WhatsApp y cálculo de comisiones en tiempo real",
-      "Personalización opcional con el branding de tu marca",
+      "Operación multi-sucursal con tarjetas, tótems de mostrador y llaveros personalizados",
+      "Conexión con Shopify o Tiendanube para medir qué vendedor y sucursal genera cada venta online",
+      "Cálculo automático de comisiones y seguimiento por WhatsApp",
+      "Acompañamiento dedicado e implementación llave en mano",
     ],
-    ctaLabel: "Configurar Omni",
-    buildHref: (billing) =>
-      billing === "annual"
-        ? "/store?plan=omni&billing=annual"
-        : "/store?plan=omni",
-    showAdvisorLink: true,
+    ctaLabel: "Cotizar con asesor",
+    buildHref: () => "/contact",
+    showAdvisorLink: false,
   },
 };
 
@@ -168,19 +165,24 @@ export function PricingSection({
           const plan = PLAN_CONFIG[tier];
           const meta = PLAN_CARD_META[tier];
           const isFree = tier === "free";
-          const isAnnual = billing === "annual" && !isFree;
+          const isEnterprise = tier === "omni";
+          const isAnnual = billing === "annual" && !isFree && !isEnterprise;
 
           const mainPrice = isFree
             ? "$0"
-            : isAnnual
-              ? formatMxn(plan.annualPriceMxn)
-              : formatMxn(plan.monthlyPriceMxn);
+            : isEnterprise
+              ? "A la medida"
+              : isAnnual
+                ? formatMxn(plan.annualPriceMxn)
+                : formatMxn(plan.monthlyPriceMxn);
 
           const priceUnit = isFree
             ? "MXN"
-            : isAnnual
-              ? "MXN / año"
-              : "MXN / mes";
+            : isEnterprise
+              ? ""
+              : isAnnual
+                ? "MXN / año"
+                : "MXN / mes";
 
           return (
             <article
@@ -190,7 +192,9 @@ export function PricingSection({
                   ? "border-[#FF5500] shadow-[0_18px_42px_-16px_rgba(255,85,0,0.28)] ring-1 ring-[#FF5500]/20"
                   : isFree
                     ? "border-emerald-200/90 shadow-[0_8px_28px_-14px_rgba(16,185,129,0.14)] hover:border-emerald-300"
-                    : "border-slate-200/90 shadow-[0_8px_28px_-14px_rgba(15,23,42,0.08)] hover:border-slate-300"
+                    : isEnterprise
+                      ? "border-slate-300/90 bg-slate-50/40 shadow-[0_8px_28px_-14px_rgba(15,23,42,0.1)] hover:border-[#111111]"
+                      : "border-slate-200/90 shadow-[0_8px_28px_-14px_rgba(15,23,42,0.08)] hover:border-slate-300"
               }`}
             >
               <div>
@@ -204,7 +208,9 @@ export function PricingSection({
                         ? "bg-emerald-600 text-white"
                         : meta.badgeTone === "popular"
                           ? "bg-[#FF5500] text-white"
-                          : "bg-[#FFF5F0] text-[#FF5500]"
+                          : isEnterprise
+                            ? "bg-[#111111] text-white"
+                            : "bg-[#FFF5F0] text-[#FF5500]"
                     }`}
                   >
                     {meta.badge}
@@ -216,12 +222,18 @@ export function PricingSection({
                 </p>
 
                 <div className="mt-4 flex items-baseline gap-1.5">
-                  <span className="text-[32px] font-black tracking-[-0.03em] text-[#111111]">
+                  <span
+                    className={`font-black tracking-[-0.03em] text-[#111111] ${
+                      isEnterprise ? "text-[26px]" : "text-[32px]"
+                    }`}
+                  >
                     {mainPrice}
                   </span>
-                  <span className="text-[12px] font-bold text-slate-500">
-                    {priceUnit}
-                  </span>
+                  {priceUnit ? (
+                    <span className="text-[12px] font-bold text-slate-500">
+                      {priceUnit}
+                    </span>
+                  ) : null}
                 </div>
 
                 {isAnnual ? (
@@ -232,7 +244,11 @@ export function PricingSection({
 
                 <p
                   className={`mt-1.5 text-[12px] font-bold leading-snug ${
-                    isFree ? "text-emerald-700" : "text-[#FF5500]"
+                    isFree
+                      ? "text-emerald-700"
+                      : isEnterprise
+                        ? "text-slate-700"
+                        : "text-[#FF5500]"
                   }`}
                 >
                   {meta.hardwareNote}

@@ -150,12 +150,15 @@ export function PlansClient({
             const isCurrent = currentTier === tier;
             const isBusy = updatingTier === tier;
             const isFree = tier === "free";
-            const isAnnual = billing === "annual" && !isFree;
+            const isEnterprise = tier === "omni";
+            const isAnnual = billing === "annual" && !isFree && !isEnterprise;
             const displayPrice = isFree
               ? "$0"
-              : isAnnual
-                ? `$${def.annualPriceMxn.toLocaleString("es-MX")}`
-                : `$${def.monthlyPriceMxn.toLocaleString("es-MX")}`;
+              : isEnterprise
+                ? "A la medida"
+                : isAnnual
+                  ? `$${def.annualPriceMxn.toLocaleString("es-MX")}`
+                  : `$${def.monthlyPriceMxn.toLocaleString("es-MX")}`;
 
             return (
               <div
@@ -180,6 +183,10 @@ export function PlansClient({
                       <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10.5px] font-black text-white">
                         GRATIS
                       </span>
+                    ) : isEnterprise ? (
+                      <span className="rounded-full bg-[#111111] px-2.5 py-0.5 text-[10.5px] font-black text-white">
+                        A la medida
+                      </span>
                     ) : null}
                   </div>
 
@@ -188,12 +195,18 @@ export function PlansClient({
                   </p>
 
                   <div className="mt-4 flex items-baseline gap-1">
-                    <span className="text-[28px] font-black tracking-[-0.03em] text-[#111111]">
+                    <span
+                      className={`font-black tracking-[-0.03em] text-[#111111] ${
+                        isEnterprise ? "text-[22px]" : "text-[28px]"
+                      }`}
+                    >
                       {displayPrice}
                     </span>
-                    <span className="text-[12px] font-bold text-slate-500">
-                      {isFree ? "MXN · Sin costo" : isAnnual ? "MXN / año" : "MXN / mes"}
-                    </span>
+                    {!isEnterprise ? (
+                      <span className="text-[12px] font-bold text-slate-500">
+                        {isFree ? "MXN · Sin costo" : isAnnual ? "MXN / año" : "MXN / mes"}
+                      </span>
+                    ) : null}
                   </div>
                   {isAnnual ? (
                     <p className="mt-1 text-[11px] font-bold text-emerald-700">
@@ -219,38 +232,50 @@ export function PlansClient({
                 </div>
 
                 <div className="mt-6 space-y-2">
-                  <button
-                    type="button"
-                    disabled={isCurrent || updatingTier !== null}
-                    onClick={() => handleSwitchPlan(tier)}
-                    className={
-                      isCurrent
-                        ? "w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-[13px] font-bold text-slate-400"
-                        : "inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.55)] transition-all hover:bg-[#C2410C] disabled:opacity-60"
-                    }
-                  >
-                    <span>
-                      {isCurrent
-                        ? "Plan activo"
-                        : isBusy
-                          ? "Cambiando..."
-                          : `Activar ${def.name}`}
-                    </span>
-                    {!isCurrent && !isBusy ? (
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    ) : null}
-                  </button>
-
-                  {tier !== "free" ? (
+                  {isEnterprise && !isCurrent ? (
                     <Link
-                      href={`/store?plan=${tier}${
-                        billing === "annual" ? "&billing=annual" : ""
-                      }`}
-                      className="block w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-[12px] font-bold text-[#111111] transition-colors hover:border-[#111111] hover:bg-slate-50"
+                      href="/contact"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#111111] px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-black"
                     >
-                      Configurar pedido {def.shortName}
+                      <span>Cotizar con asesor</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
-                  ) : null}
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        disabled={isCurrent || updatingTier !== null}
+                        onClick={() => handleSwitchPlan(tier)}
+                        className={
+                          isCurrent
+                            ? "w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 text-[13px] font-bold text-slate-400"
+                            : "inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(255,85,0,0.55)] transition-all hover:bg-[#C2410C] disabled:opacity-60"
+                        }
+                      >
+                        <span>
+                          {isCurrent
+                            ? "Plan activo"
+                            : isBusy
+                              ? "Cambiando..."
+                              : `Activar ${def.name}`}
+                        </span>
+                        {!isCurrent && !isBusy ? (
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        ) : null}
+                      </button>
+
+                      {tier !== "free" && !isEnterprise ? (
+                        <Link
+                          href={`/store?plan=${tier}${
+                            billing === "annual" ? "&billing=annual" : ""
+                          }`}
+                          className="block w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-[12px] font-bold text-[#111111] transition-colors hover:border-[#111111] hover:bg-slate-50"
+                        >
+                          Configurar pedido {def.shortName}
+                        </Link>
+                      ) : null}
+                    </>
+                  )}
                 </div>
               </div>
             );
