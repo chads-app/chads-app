@@ -182,20 +182,20 @@ export function buildDemoTourSteps(
       }
     );
   } else {
-    // Omni Chad
+    // Chads Enterprise
     steps.push(
       {
         id: "omni-kpis",
-        stage: "Omni Chad · Atribución Phygital",
+        stage: "Chads Enterprise · Atribución en Tienda",
         route: "/dashboard",
         selector: '[data-tour="omni-kpis"]',
         title: "1. Conecta tus tiendas físicas con tu tienda online",
-        description: `Mide cada toque en tarjetas NFC y Mini Tótems en las sucursales de ${company}: contactos capturados, ventas atribuidas en ${platformLabel} y comisiones por vendedor.`,
+        description: `Mide cada toque en tarjetas y Mini Tótems en las sucursales de ${company}: contactos capturados, ventas atribuidas en ${platformLabel} y comisiones por vendedor.`,
         actionHint: "Recorre los 4 indicadores principales de atribución en tiempo real.",
       },
       {
         id: "omni-simulate",
-        stage: "Omni Chad · Prueba en vivo",
+        stage: "Chads Enterprise · Prueba en vivo",
         route: "/dashboard",
         selector: '[data-tour="demo-simulate-btn"]',
         title: "2. Simula una venta online atribuida",
@@ -204,7 +204,7 @@ export function buildDemoTourSteps(
       },
       {
         id: "omni-profile",
-        stage: "Omni Chad · Experiencia Móvil",
+        stage: "Chads Enterprise · Experiencia Móvil",
         route: "/dashboard/profile",
         selector: '[data-tour="profile-preview"]',
         title: "3. Identidad digital unificada de tu marca",

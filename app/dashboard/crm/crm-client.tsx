@@ -1138,7 +1138,7 @@ export function CrmClient({
               <Lock className="h-6 w-6" />
             </div>
             <h2 className="mt-4 text-lg font-black text-[#111111]">
-              Desbloquea Contactos y CRM con Chad Solo, Teams u Omni
+              Desbloquea Contactos y CRM con Chad Solo o Chad Teams
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
               Registra contactos, notas, llamadas, WhatsApp y citas vinculadas a

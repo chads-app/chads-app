@@ -281,10 +281,10 @@ export function DemoAcquireClient({
             <div data-tour="acquire-plans" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {(
                 [
-                  { tier: "free", label: "Chad Free", price: "$0/mes", desc: "100% digital", Icon: UserCircle2 },
-                  { tier: "solo", label: "Chad Solo", price: "$199/mes", desc: "1 tarjeta o llavero NFC", Icon: CreditCard },
+                  { tier: "free", label: "Chad Free", price: "Gratis", desc: "Sin costo", Icon: UserCircle2 },
+                  { tier: "solo", label: "Chad Solo", price: "$99/mes", desc: "Tarjeta física + CRM + IA", Icon: CreditCard },
                   { tier: "teams", label: "Chad Teams", price: "$890/mes", desc: "10+ tarjetas B2B", Icon: Users },
-                  { tier: "omni", label: "Omni Chad", price: "$2,490/mes", desc: "Tarjetas + Mini Tótem", Icon: Layers },
+                  { tier: "omni", label: "Chads Enterprise", price: "A la medida", desc: "Tarjetas + Mini Tótem", Icon: Layers },
                 ] as const
               ).map((item) => {
                 const Icon = item.Icon;

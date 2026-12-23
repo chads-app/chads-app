@@ -171,20 +171,20 @@ export function DashboardClient({
       mode={initialSnapshot.mode}
       searchValue={search}
       onSearchChange={setSearch}
-      headerTitle="Atribución Omni Chad"
+      headerTitle="Atribución Enterprise"
       headerMeta={`Ventana ${org.attributionWindowDays}d · Comisión ${(org.commissionRate * 100).toFixed(0)}%`}
       headerStatus={initialSnapshot.mode === "live" ? "Activo" : "Demo"}
     >
       {!hasPlanFeature(org.planTier, "omniPhygital") ? (
         <div className="rounded-2xl border border-polaris-border bg-white p-8 text-center shadow-polaris">
           <h1 className="text-lg font-semibold text-polaris-ink">
-            Omni Chad — Atribución Phygital Omnicanal
+            Chads Enterprise — Atribución en Tienda + Online
           </h1>
           <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-polaris-muted">
             Tu plan actual no incluye atribución de órdenes Tiendanube/Shopify ni
             la consola técnica <code className="font-mono">$ chads dev</code>.
             Puedes usar tus herramientas activas desde la barra lateral o
-            actualizar a Omni Chad cuando lo necesites.
+            cotizar Chads Enterprise cuando lo necesites.
           </p>
           <div className="mt-5 flex justify-center gap-2.5">
             <Link
@@ -194,10 +194,10 @@ export function DashboardClient({
               Ir a Mi Perfil Digital
             </Link>
             <Link
-              href="/dashboard/plans"
+              href="/contact"
               className="rounded-lg bg-chads-accent px-4 py-2 text-xs font-semibold text-white hover:bg-chads-accentHover"
             >
-              Ver plan Omni Chad
+              Cotizar Chads Enterprise
             </Link>
           </div>
         </div>
@@ -207,7 +207,7 @@ export function DashboardClient({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
-              Resumen Omni · Ventana {org.attributionWindowDays}d · Comisión{" "}
+              Resumen Enterprise · Ventana {org.attributionWindowDays}d · Comisión{" "}
               {(org.commissionRate * 100).toFixed(0)}%
             </p>
             <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">

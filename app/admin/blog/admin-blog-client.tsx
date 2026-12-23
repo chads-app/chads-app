@@ -241,7 +241,7 @@ export function AdminBlogClient({
                     <option value="free">Chad Free</option>
                     <option value="solo">Chad Solo</option>
                     <option value="teams">Chad Teams</option>
-                    <option value="omni">Omni Chad</option>
+                    <option value="omni">Chads Enterprise</option>
                   </select>
                 </div>
               </div>

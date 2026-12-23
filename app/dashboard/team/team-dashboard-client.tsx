@@ -539,7 +539,7 @@ export function TeamDashboardClient({
               <Lock className="h-5 w-5" />
             </div>
             <h2 className="mt-4 text-base font-black text-[#111111]">
-              Disponible en Chad Teams y Omni Chad
+              Disponible en Chad Teams y Chads Enterprise
             </h2>
             <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-500">
               Administra hasta 25 tarjetas físicas NFC con reasignación en 1

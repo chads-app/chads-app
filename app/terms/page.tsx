@@ -118,7 +118,7 @@ export default function TermsPage() {
                 llaveros, stickers y tótems), herramientas de gestión de
                 contactos (CRM), agenda de citas, gestión de equipos comerciales
                 y atribución omnicanal bajo los planes Chad Free, Chad Solo,
-                Chad Teams y Omni Chad.
+                Chad Teams y Chads Enterprise.
               </p>
             </section>
 

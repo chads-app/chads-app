@@ -6,14 +6,14 @@ import { ChadsLogo } from "@/components/chads-logo";
 export const metadata: Metadata = {
   title: "Contacto y soporte comercial — chads.mx",
   description:
-    "Ponte en contacto con el equipo de chads.mx para ventas corporativas B2B, proyectos Omni Chad para retail D2C, personalización de tarjetas NFC y soporte técnico en México.",
+    "Ponte en contacto con el equipo de chads.mx para ventas corporativas B2B, proyectos Chads Enterprise a la medida, personalización de tarjetas y soporte técnico en México.",
   alternates: {
     canonical: "https://chads.mx/contact",
   },
   openGraph: {
     title: "Contacto | chads.mx",
     description:
-      "Atención directa para tarjetas NFC, pedidos por volumen Chad Teams, implementaciones Omni Chad y facturación CFDI 4.0 en México.",
+      "Atención directa para pedidos por volumen Chad Teams, implementaciones Chads Enterprise y facturación CFDI 4.0 en México.",
     url: "https://chads.mx/contact",
     type: "website",
     siteName: "chads.mx",
@@ -36,7 +36,7 @@ const CHANNELS = [
     value: "ventas@chads.mx",
     href: "mailto:ventas@chads.mx",
     description:
-      "Cotizaciones de Chad Teams para más de 25 colaboradores, impresión con logotipo corporativo e implementaciones Omni Chad.",
+      "Cotizaciones de Chad Teams para expos, restaurantes o mostrador, personalización corporativa e implementaciones Chads Enterprise a la medida.",
   },
   {
     icon: Receipt,

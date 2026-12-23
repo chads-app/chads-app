@@ -78,8 +78,8 @@ const PRODUCT_LINES: Array<{
   {
     tier: "omni",
     step: "4",
-    label: "Omni Chad",
-    shortDesc: "Retail + E-com",
+    label: "Chads Enterprise",
+    shortDesc: "A la medida",
     route: "/dashboard",
     Icon: Layers,
   },

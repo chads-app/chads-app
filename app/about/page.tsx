@@ -189,24 +189,24 @@ export default function AboutPage() {
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {[
               {
-                name: "Chad Free ($0 MXN/mes)",
+                name: "Chad Free (Gratis · Sin costo)",
                 detail:
                   "Perfil digital listo en minutos con vCard descargable, enlaces ilimitados, banner personalizable y código QR en id.chads.mx.",
               },
               {
-                name: "Chad Solo ($199 MXN/mes)",
+                name: "Chad Solo ($99 MXN/mes)",
                 detail:
-                  "Tarjeta o llavero NFC físico (sin chip bancario, 100% sin contacto) + formulario de intercambio de contacto y Mini CRM personal.",
+                  "Tarjeta física ($499 pago único con 1er mes incluido) sin reimprimir jamás + CRM basado en tus registros y captura con IA (50 escaneos/mes).",
               },
               {
                 name: "Chad Teams ($890 MXN/mes)",
                 detail:
-                  "Desde 10 tarjetas o llaveros NFC corporativos, branding unificado, reasignación instantánea ante rotación y CRM compartido B2B.",
+                  "Preparamos tu operación con diseño para Expos, Restaurantes, Ventas en mostrador o eventos de networking, con reasignación en 1 clic y CRM compartido.",
               },
               {
-                name: "Omni Chad ($2,490 MXN/mes)",
+                name: "Chads Enterprise (A la medida)",
                 detail:
-                  "Atribución phygital para marcas D2C con tarjetas NFC, Mini Tótem de mostrador, WhatsApp Bridge, chads-pixel.js e integración con Shopify y Tiendanube.",
+                  "Implementaciones multi-sucursal y atribución entre tiendas físicas y e-commerce (Shopify / Tiendanube) con tarjetas, tótems de mostrador y comisiones por vendedor.",
               },
             ].map((item) => (
               <div

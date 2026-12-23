@@ -196,14 +196,14 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   },
 
   // =========================================================================
-  // OMNI CHAD (Licencia + opciones combinables: Tarjetas, Mini Tótem y Llaveros)
+  // CHADS ENTERPRISE (A la medida: Tarjetas, Mini Tótem y Llaveros)
   // =========================================================================
   {
     sku: "CHADS-OMNI-LICENSE",
-    name: "Omni Chad · Activación y Plataforma Phygital",
+    name: "Chads Enterprise · Activación y Plataforma",
     tagline: "Atribución Tiendanube/Shopify + WhatsApp Bridge + $ chads dev",
     description:
-      "Licencia base Omni Chad con Identity Graph, pixel de atribución, webhooks de ecommerce y consola técnica.",
+      "Licencia base Chads Enterprise con atribución en tienda y online, webhooks de ecommerce y consola técnica.",
     priceMxn: 2490,
     planTier: "omni",
     deviceType: "service",
@@ -212,7 +212,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     lengthCm: 10,
     widthCm: 10,
     heightCm: 1,
-    badge: "Retail D2C",
+    badge: "Enterprise",
     features: [
       "Atribución verificada en Tiendanube y Shopify",
       "WhatsApp Bridge + chads-pixel.js + Identity Graph",
@@ -221,10 +221,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   },
   {
     sku: "CHADS-OMNI-CARD",
-    name: "Tarjeta NFC · Omni Chad",
+    name: "Tarjeta · Chads Enterprise",
     tagline: "Chip antifraude para staff y asesores de piso",
     description:
-      "Tarjeta NFC Omni Chad con atribución por vendedor y sucursal.",
+      "Tarjeta Chads Enterprise con atribución por vendedor y sucursal.",
     priceMxn: 349,
     planTier: "omni",
     deviceType: "card",
@@ -233,14 +233,14 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     lengthCm: 10,
     widthCm: 7,
     heightCm: 0.5,
-    features: ["1 Tarjeta NFC antifraude para asesores en tienda"],
+    features: ["1 Tarjeta para asesores en tienda"],
   },
   {
     sku: "CHADS-OMNI-TOTEM",
-    name: "Mini Tótem NFC de mostrador · Omni Chad",
-    tagline: "Display físico NFC + QR para caja o punto de venta",
+    name: "Mini Tótem de mostrador · Chads Enterprise",
+    tagline: "Display físico + QR para caja o punto de venta",
     description:
-      "Mini Tótem acrílico/mate de mostrador con chip NFC integrado para capturar leads y atribuir ventas en punto físico.",
+      "Mini Tótem acrílico/mate de mostrador para capturar leads y atribuir ventas en punto físico.",
     priceMxn: 890,
     planTier: "omni",
     deviceType: "totem",
@@ -249,14 +249,14 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     lengthCm: 18,
     widthCm: 12,
     heightCm: 8,
-    features: ["1 Mini Tótem NFC de escritorio/mostrador listo para POS"],
+    features: ["1 Mini Tótem de escritorio/mostrador listo para POS"],
   },
   {
     sku: "CHADS-OMNI-KEYCHAIN",
-    name: "Llavero NFC · Omni Chad",
-    tagline: "Resina epóxica NFC para staff móvil y entregas",
+    name: "Llavero · Chads Enterprise",
+    tagline: "Resina epóxica para staff móvil y entregas",
     description:
-      "Llavero NFC Omni Chad para atribución en entregas, eventos y piso de venta.",
+      "Llavero Chads Enterprise para atribución en entregas, eventos y piso de venta.",
     priceMxn: 299,
     planTier: "omni",
     deviceType: "keychain",
@@ -265,14 +265,14 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     lengthCm: 8,
     widthCm: 6,
     heightCm: 0.5,
-    features: ["1 Llavero NFC antifraude Omni Chad"],
+    features: ["1 Llavero Chads Enterprise"],
   },
   {
     sku: "CHADS-OMNI-KIT",
-    name: "Kit Piloto · Omni Chad Retail",
-    tagline: "Atribución Phygital Tiendanube & Shopify",
+    name: "Kit Piloto · Chads Enterprise",
+    tagline: "Atribución Tiendanube & Shopify",
     description:
-      "15 dispositivos NFC para cajas/mostradores + consola técnica $ chads dev, WhatsApp Bridge, pixel y comisiones por sucursal.",
+      "15 dispositivos para cajas/mostradores + consola técnica $ chads dev, WhatsApp Bridge, pixel y comisiones por sucursal.",
     priceMxn: 6900,
     planTier: "omni",
     deviceType: "card",
@@ -281,9 +281,9 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     lengthCm: 22,
     widthCm: 16,
     heightCm: 5,
-    badge: "Retail D2C",
+    badge: "Enterprise",
     features: [
-      "15 tags NFC antifraude para sucursales y vendedores",
+      "15 dispositivos para sucursales y vendedores",
       "Atribución verificada en Tiendanube y Shopify",
       "Consola técnica $ chads dev + logs en tiempo real",
     ],
@@ -326,10 +326,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   },
   {
     sku: "CHADS-CUSTOM-OMNI",
-    name: "Servicio de Personalización Retail · Omni Chad",
+    name: "Servicio de Personalización · Chads Enterprise",
     tagline: "Diseño de marca en Tarjetas, Mini Tótem y Llaveros",
     description:
-      "Personalización completa con tu identidad de marca en todas las tarjetas, mini tótems y llaveros de tu pedido Omni Chad.",
+      "Personalización completa con tu identidad de marca en todas las tarjetas, mini tótems y llaveros de tu pedido Chads Enterprise.",
     priceMxn: 1290,
     planTier: "omni",
     deviceType: "service",
@@ -338,7 +338,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     lengthCm: 1,
     widthCm: 1,
     heightCm: 1,
-    features: ["Branding retail en tarjetas, mini tótems y llaveros del pedido"],
+    features: ["Branding en tarjetas, mini tótems y llaveros del pedido"],
   },
 
   // =========================================================================
@@ -384,10 +384,10 @@ export const STORE_PRODUCTS: StoreProduct[] = [
   },
   {
     sku: "CHADS-ANNUAL-OMNI",
-    name: "Anualidad Omni Chad (12 meses · 2 meses gratis)",
-    tagline: "Plataforma Phygital y atribución retail todo el año",
+    name: "Anualidad Chads Enterprise (12 meses)",
+    tagline: "Plataforma multi-sucursal y atribución todo el año",
     description:
-      "Suscripción anual de Omni Chad (pagas 10 meses, recibes 12 meses completos de plataforma phygital).",
+      "Suscripción anual de Chads Enterprise (12 meses completos).",
     priceMxn: 24900,
     planTier: "omni",
     deviceType: "service",
@@ -397,7 +397,7 @@ export const STORE_PRODUCTS: StoreProduct[] = [
     widthCm: 1,
     heightCm: 1,
     features: [
-      "12 meses de Omni Chad por $24,900 MXN (ahorras $4,980 MXN)",
+      "12 meses de Chads Enterprise",
       "Atribución verificada en Shopify / Tiendanube + comisiones",
     ],
   },

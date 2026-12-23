@@ -19,9 +19,9 @@ import {
 } from "@/lib/plans/entitlements";
 
 const HIGHLIGHTS = [
-  "Chad Free: tu perfil digital en id.chads.mx/u/tu-nombre en segundos",
-  "Chad Solo: tarjeta o llavero NFC + Mini CRM sin reimprimir jamás",
-  "Chad Teams & Omni Chad: equipos comerciales B2B y atribución retail",
+  "Chad Free: tu perfil digital en id.chads.mx/u/tu-nombre sin costo",
+  "Chad Solo: CRM basado en tus registros + captura con IA sin reimprimir tarjetas jamás",
+  "Chad Teams & Enterprise: operación diseñada para equipos, expos, restaurantes y sucursales",
 ] as const;
 
 export function RegisterClient() {
@@ -207,8 +207,8 @@ export function RegisterClient() {
               <label className="mb-2 block text-[12px] font-bold text-[#111111]">
                 Plan inicial
               </label>
-              <div className="grid grid-cols-2 gap-2.5">
-                {PLAN_TIERS.map((tier) => {
+              <div className="grid grid-cols-3 gap-2">
+                {PLAN_TIERS.filter((tier) => tier !== "omni").map((tier) => {
                   const def = PLAN_CONFIG[tier];
                   const selected = planTier === tier;
                   return (

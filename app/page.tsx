@@ -109,7 +109,7 @@ const HOMEPAGE_JSON_LD = {
         {
           "@type": "Offer",
           name: "Chad Solo",
-          price: "199",
+          price: "99",
           priceCurrency: "MXN",
           url: "https://chads.mx/store?plan=solo",
           availability: "https://schema.org/InStock",
@@ -124,10 +124,9 @@ const HOMEPAGE_JSON_LD = {
         },
         {
           "@type": "Offer",
-          name: "Omni Chad",
-          price: "2490",
+          name: "Chads Enterprise",
           priceCurrency: "MXN",
-          url: "https://chads.mx/store?plan=omni",
+          url: "https://chads.mx/contact",
           availability: "https://schema.org/InStock",
         },
       ],

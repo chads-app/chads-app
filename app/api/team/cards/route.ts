@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
     if (!org || !hasPlanFeature(normalizePlanTier(org.plan_tier), "teamsSuite")) {
       metric("team.card.created", 1, { outcome: "plan_locked" });
       return NextResponse.json(
-        { error: "La flota B2B requiere plan Chad Teams u Omni Chad." },
+        { error: "La flota B2B requiere plan Chad Teams o Chads Enterprise." },
         { status: 403 }
       );
     }

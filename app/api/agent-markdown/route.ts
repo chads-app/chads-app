@@ -102,9 +102,9 @@ ${posts
 
 Configura tu plan y dispositivos CHADS con envío a todo México y facturación CFDI 4.0:
 
-- **Chad Solo:** Tarjeta NFC ($499 MXN) o Llavero NFC ($399 MXN) + servicio opcional de personalización (+$149 MXN) → https://chads.mx/store?plan=solo
-- **Chad Teams:** Mínimo 10 tarjetas ($4,490 MXN) o 10 llaveros ($3,990 MXN) + unidades extra ($349 tarjeta / $299 llavero) + personalización corporativa opcional (+$990 MXN) → https://chads.mx/store?plan=teams
-- **Omni Chad:** Plataforma Retail ($2,490 MXN) + combinación flexible de Tarjetas NFC ($349), Mini Tótem NFC de mostrador ($890) y Llaveros NFC ($299) + personalización retail opcional (+$1,290 MXN) → https://chads.mx/store?plan=omni
+- **Chad Solo ($99 MXN/mes o $990/año):** Tarjeta física ($499 MXN, incluye 1er mes) o Llavero ($399 MXN) + CRM basado en registros + 50 escaneos IA/mes + personalización opcional (+$149 MXN) → https://chads.mx/store?plan=solo
+- **Chad Teams ($890 MXN/mes o $8,900/año):** Operación con diseño para Expos, Restaurantes, Mostrador o Networking · desde 10 tarjetas ($4,490 MXN) o llaveros ($3,990 MXN) → https://chads.mx/store?plan=teams
+- **Chads Enterprise (A la medida):** Proyectos +50 tarjetas o tiendas físicas con Shopify/Tiendanube → https://chads.mx/contact
 `;
     return markdownResponse(body, 200);
   }
@@ -119,7 +119,7 @@ Configura tu plan y dispositivos CHADS con envío a todo México y facturación 
 
   if (cleanPath === "/contact") {
     return markdownResponse(
-      `# Contacto — chads.mx\n\n- Correo general y soporte: hola@chads.mx\n- Ventas B2B y Retail (Teams / Omni Chad): hola@chads.mx\n- Ubicación: Monterrey, Nuevo León, México\n- Horario de atención: Lunes a Viernes, 9:00 a 18:00 CST\n- Facturación CFDI 4.0 incluida en todos los pedidos.\n`,
+      `# Contacto — chads.mx\n\n- Correo general y soporte: hola@chads.mx\n- Ventas B2B y Enterprise (Teams / A la medida): hola@chads.mx\n- Ubicación: Monterrey, Nuevo León, México\n- Horario de atención: Lunes a Viernes, 9:00 a 18:00 CST\n- Facturación CFDI 4.0 incluida en todos los pedidos.\n`,
       200
     );
   }

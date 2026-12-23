@@ -57,7 +57,7 @@ const DEFAULT_HEADER_TITLES: Record<PolarisNavKey, string> = {
   "my-card": "Mis Tarjetas",
   crm: "Contactos",
   team: "Equipo",
-  overview: "Resumen Omni",
+  overview: "Resumen Enterprise",
   orders: "Pedidos",
   "admin-inventory": "Inventario NFC",
   "admin-blog": "Blog",
@@ -340,7 +340,7 @@ export function PolarisShell({
                   {
                     key: "overview",
                     href: "/dashboard",
-                    label: "Resumen Omni",
+                    label: "Resumen Enterprise",
                     Icon: LayoutDashboard,
                     locked: !canOmni,
                   },

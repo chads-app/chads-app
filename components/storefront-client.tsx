@@ -199,8 +199,10 @@ export function StorefrontClient() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const planParam = (params.get("plan") ?? params.get("tier") ?? "").toLowerCase();
-    if (planParam === "solo" || planParam === "teams" || planParam === "omni") {
+    if (planParam === "solo" || planParam === "teams") {
       setSelectedPlan(planParam);
+    } else if (planParam === "omni") {
+      setSelectedPlan("teams");
     }
 
     const billingParam = (params.get("billing") ?? "").toLowerCase();

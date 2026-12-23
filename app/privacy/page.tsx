@@ -92,8 +92,8 @@ export default function PrivacyPage() {
                 2. Datos personales que recopilamos
               </h2>
               <p className="mt-2">
-                Dependiendo de los servicios contratados (Chad Free, Chad Solo, Chad Teams u Omni
-                Chad), podemos recabar las siguientes categorías de datos:
+                Dependiendo de los servicios contratados (Chad Free, Chad Solo, Chad Teams o Chads
+                Enterprise), podemos recabar las siguientes categorías de datos:
               </p>
               <ul className="mt-2 list-disc space-y-1.5 pl-5">
                 <li>
@@ -127,8 +127,8 @@ export default function PrivacyPage() {
                 <li>Crear, alojar y mostrar tu tarjeta digital pública y archivo de contacto vCard.</li>
                 <li>Fabricar, personalizar y enviar tus tarjetas NFC, llaveros o Mini Tótems.</li>
                 <li>
-                  Proveer herramientas de Mini CRM personal, CRM compartido para equipos B2B y
-                  reportes de atribución phygital en cuentas Omni Chad.
+                  Proveer herramientas de CRM personal, CRM compartido para equipos B2B y
+                  reportes de atribución en cuentas Chads Enterprise.
                 </li>
                 <li>Emitir comprobantes fiscales CFDI 4.0 y brindar soporte técnico y comercial.</li>
                 <li>Prevenir usos fraudulentos y garantizar la seguridad de nuestra infraestructura.</li>
@@ -176,7 +176,7 @@ export default function PrivacyPage() {
               <p className="mt-2">
                 Utilizamos cookies esenciales de autenticación para mantener sesiones seguras en{" "}
                 <code>app.chads.mx</code> y tecnologías de atribución de primera parte
-                exclusivamente en comercios autorizados bajo el plan Omni Chad. Puedes gestionar o
+                exclusivamente en comercios autorizados bajo el plan Chads Enterprise. Puedes gestionar o
                 deshabilitar cookies en cualquier momento desde la configuración de tu navegador.
               </p>
             </section>
