@@ -16,12 +16,29 @@ import type { NfcCardFinish } from "@/lib/types/database";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+interface InvoiceBody {
+  required?: boolean;
+  sameAddress?: boolean;
+  rfc?: string;
+  legalName?: string;
+  cfdiUse?: string;
+  street?: string;
+  number?: string;
+  district?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+}
+
 interface CheckoutBody {
   customerName?: string;
   customerEmail?: string;
   customerPhone?: string;
   customerCompany?: string;
   customerRfc?: string;
+  invoice?: InvoiceBody;
+  includeQr?: boolean;
+  hasCustomLogo?: boolean;
   shippingAddress?: Partial<ShippingAddressInput>;
   shippingCarrier?: string;
   shippingService?: string;
@@ -61,9 +78,21 @@ export async function POST(request: NextRequest) {
     const customerName = sanitizeCell(body.customerName, 120);
     const customerEmail = sanitizeCell(body.customerEmail, 160).toLowerCase();
     const customerPhone = sanitizeCell(body.customerPhone, 24);
-    const customerCompany = sanitizeCell(body.customerCompany, 120) || null;
+    const invoice = body.invoice?.required ? body.invoice : null;
+    const customerCompany =
+      sanitizeCell(invoice?.legalName || body.customerCompany, 120) || null;
     const customerRfc =
-      sanitizeCell(body.customerRfc, 13).toUpperCase() || null;
+      sanitizeCell(invoice?.rfc || body.customerRfc, 13).toUpperCase() || null;
+
+    if (invoice && (!customerRfc || customerRfc.length < 12 || !customerCompany)) {
+      return NextResponse.json(
+        {
+          error:
+            "Para facturar ingresa RFC válido (12 o 13 caracteres) y Razón Social.",
+        },
+        { status: 400 }
+      );
+    }
 
     if (
       customerName.length < 2 ||
@@ -101,7 +130,7 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         );
       }
-      const qty = Math.max(1, Math.min(200, Math.round(rawItem.quantity || 1)));
+      const qty = Math.max(1, Math.min(10000, Math.round(rawItem.quantity || 1)));
       const cardFinish: NfcCardFinish =
         rawItem.cardFinish && VALID_FINISHES.has(rawItem.cardFinish)
           ? rawItem.cardFinish
@@ -188,6 +217,29 @@ export async function POST(request: NextRequest) {
     const utmCampaign = sanitizeCell(body.utmCampaign, 100) || null;
     const refLinkId = sanitizeCell(body.refLinkId, 64) || null;
 
+    const noteParts: string[] = [];
+    noteParts.push(body.includeQr === false ? "Sin QR respaldo" : "Con QR respaldo al reverso");
+    if (body.hasCustomLogo) noteParts.push("Logo empresa adjunto");
+    if (invoice) {
+      const cfdiUse = sanitizeCell(invoice.cfdiUse, 60) || "G03 - Gastos en general";
+      const fiscalAddr = invoice.sameAddress
+        ? "Misma dirección de envío"
+        : [
+            sanitizeCell(invoice.street, 100),
+            sanitizeCell(invoice.number, 20),
+            sanitizeCell(invoice.district, 60),
+            sanitizeCell(invoice.city, 60),
+            sanitizeCell(invoice.state, 20),
+            sanitizeCell(invoice.postalCode, 10),
+          ]
+            .filter(Boolean)
+            .join(", ");
+      noteParts.push(
+        `Factura: RFC ${customerRfc} · ${customerCompany} · Uso ${cfdiUse} · Dir: ${fiscalAddr}`
+      );
+    }
+    const orderNotes = noteParts.join(" | ").slice(0, 500) || null;
+
     const supabase = getSupabaseAdmin();
     const { data: order, error } = await supabase
       .from("store_orders")
@@ -218,6 +270,7 @@ export async function POST(request: NextRequest) {
         utm_source: utmSource,
         utm_medium: utmMedium,
         utm_campaign: utmCampaign,
+        notes: orderNotes,
       })
       .select("id, order_number, total_mxn")
       .single();

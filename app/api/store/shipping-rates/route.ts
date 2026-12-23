@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     for (const entry of body?.items ?? []) {
       const prod = getStoreProductBySku(entry.sku);
       if (!prod) continue;
-      const qty = Math.max(1, Math.min(50, Math.round(entry.quantity || 1)));
+      const qty = Math.max(1, Math.min(10000, Math.round(entry.quantity || 1)));
       totalWeight += prod.weightKg * qty;
       maxLen = Math.max(maxLen, prod.lengthCm);
       maxWid = Math.max(maxWid, prod.widthCm);

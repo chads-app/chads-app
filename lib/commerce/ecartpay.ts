@@ -119,7 +119,7 @@ export async function createEcartPayCheckout(params: {
           ...(params.shippingMxn > 0
             ? [
                 {
-                  name: "Envío nacional Envia.com",
+                  name: "Envío nacional",
                   quantity: 1,
                   price: params.shippingMxn,
                 },

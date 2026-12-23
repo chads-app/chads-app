@@ -109,42 +109,83 @@ function getOriginAddress() {
   };
 }
 
-function buildFallbackRates(postalCode: string, weightKg: number): EnviaRateOption[] {
-  const isLocalMty = postalCode.startsWith("64") || postalCode.startsWith("66");
-  const weightSurcharge = weightKg > 1 ? Math.ceil(weightKg - 1) * 28 : 0;
+function isMonterreyMetro(postalCode: string, stateCode: string): boolean {
+  const zip = postalCode.replace(/\D/g, "");
+  return (
+    stateCode.toUpperCase() === "NL" ||
+    zip.startsWith("64") ||
+    zip.startsWith("66") ||
+    zip.startsWith("67")
+  );
+}
 
-  return [
-    {
+function buildWhiteLabelRates(params: {
+  postalCode: string;
+  stateCode: string;
+  estafetaGroundMxn: number;
+  estafetaExpressMxn: number;
+  mode: "live" | "sandbox_fallback";
+}): EnviaRateOption[] {
+  const { postalCode, stateCode, estafetaGroundMxn, estafetaExpressMxn, mode } =
+    params;
+  const isMetro = isMonterreyMetro(postalCode, stateCode);
+  const metroPrice = isMetro
+    ? Math.max(89, Math.min(estafetaGroundMxn, estafetaGroundMxn - 25))
+    : Math.max(109, estafetaGroundMxn);
+
+  const list: EnviaRateOption[] = [];
+
+  if (isMetro) {
+    list.push({
       carrier: "estafeta",
-      carrierLabel: "Estafeta",
+      carrierLabel: "Metropolitano",
       service: "ground",
-      serviceDescription: "Terrestre Económico (2–4 días hábiles)",
-      deliveryEstimate: isLocalMty ? "1–2 días hábiles" : "2–4 días hábiles",
-      totalPriceMxn: (isLocalMty ? 99 : 139) + weightSurcharge,
-      currency: "MXN",
-      mode: "sandbox_fallback",
-    },
-    {
-      carrier: "fedex",
-      carrierLabel: "FedEx",
-      service: "express_saver",
-      serviceDescription: "FedEx Express Nacional (1–2 días hábiles)",
+      serviceDescription: "Metropolitano",
       deliveryEstimate: "1–2 días hábiles",
-      totalPriceMxn: (isLocalMty ? 149 : 189) + weightSurcharge,
+      totalPriceMxn: metroPrice,
       currency: "MXN",
-      mode: "sandbox_fallback",
-    },
-    {
-      carrier: "dhl",
-      carrierLabel: "DHL Express",
-      service: "express",
-      serviceDescription: "DHL Día Siguiente (24 h hábiles)",
-      deliveryEstimate: "Siguiente día hábil",
-      totalPriceMxn: (isLocalMty ? 179 : 229) + weightSurcharge,
-      currency: "MXN",
-      mode: "sandbox_fallback",
-    },
-  ];
+      mode,
+    });
+  }
+
+  list.push({
+    carrier: "estafeta",
+    carrierLabel: "Terrestre",
+    service: "ground",
+    serviceDescription: "Terrestre",
+    deliveryEstimate: "3–5 días hábiles",
+    totalPriceMxn: estafetaGroundMxn,
+    currency: "MXN",
+    mode,
+  });
+
+  list.push({
+    carrier: "estafeta",
+    carrierLabel: "Express",
+    service: "express",
+    serviceDescription: "Express",
+    deliveryEstimate: "1–2 días hábiles",
+    totalPriceMxn: estafetaExpressMxn,
+    currency: "MXN",
+    mode,
+  });
+
+  return list;
+}
+
+function buildFallbackRates(
+  postalCode: string,
+  stateCode: string,
+  weightKg: number
+): EnviaRateOption[] {
+  const weightSurcharge = weightKg > 1 ? Math.ceil(weightKg - 1) * 28 : 0;
+  return buildWhiteLabelRates({
+    postalCode,
+    stateCode,
+    estafetaGroundMxn: 149 + weightSurcharge,
+    estafetaExpressMxn: 189 + weightSurcharge,
+    mode: "sandbox_fallback",
+  });
 }
 
 export async function quoteEnviaRates(
@@ -152,93 +193,99 @@ export async function quoteEnviaRates(
   pkg: PackageDimensions
 ): Promise<EnviaRateOption[]> {
   const apiKey = process.env.ENVIA_API_KEY;
+  const normalizedState = normalizeMxStateCode(destination.state);
+  const cleanZip = destination.postalCode.replace(/\D/g, "").slice(0, 5);
+
   if (!apiKey) {
-    return buildFallbackRates(destination.postalCode, pkg.weightKg);
+    return buildFallbackRates(cleanZip, normalizedState, pkg.weightKg);
   }
 
-  const carriers = ["estafeta", "fedex", "dhl"];
   const origin = getOriginAddress();
   const baseUrl = getEnviaBaseUrl();
 
-  const requests = carriers.map(async (carrier) => {
-    try {
-      const res = await fetch(`${baseUrl}/ship/rate/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
+  try {
+    const res = await fetch(`${baseUrl}/ship/rate/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        origin,
+        destination: {
+          name: destination.name || "Cliente Chads",
+          company: destination.company || "",
+          email: destination.email || "cliente@chads.mx",
+          phone: destination.phone.replace(/\D/g, "").slice(-10) || "5512345678",
+          street: destination.street || "Calle Principal",
+          number: destination.number || "1",
+          district: destination.district || "Centro",
+          city: destination.city || "Monterrey",
+          state: normalizedState,
+          country: destination.country || "MX",
+          postalCode: cleanZip,
         },
-        body: JSON.stringify({
-          origin,
-          destination: {
-            name: destination.name || "Cliente Chads",
-            company: destination.company || "",
-            email: destination.email || "cliente@chads.mx",
-            phone: destination.phone.replace(/\D/g, "").slice(-10) || "5512345678",
-            street: destination.street || "Calle Principal",
-            number: destination.number || "1",
-            district: destination.district || "Centro",
-            city: destination.city || "Monterrey",
-            state: normalizeMxStateCode(destination.state),
-            country: destination.country || "MX",
-            postalCode: destination.postalCode.replace(/\D/g, "").slice(0, 5),
-          },
-          packages: [
-            {
-              content: "Tarjetas NFC Chads",
-              amount: 1,
-              type: "box",
-              weight: Math.max(0.1, Number(pkg.weightKg.toFixed(2))),
-              insurance: 0,
-              declaredValue: 0,
-              weightUnit: "KG",
-              lengthUnit: "CM",
-              dimensions: {
-                length: Math.max(5, Math.round(pkg.lengthCm)),
-                width: Math.max(5, Math.round(pkg.widthCm)),
-                height: Math.max(1, Math.round(pkg.heightCm)),
-              },
+        packages: [
+          {
+            content: "Tarjetas NFC Chads",
+            amount: 1,
+            type: "box",
+            weight: Math.max(0.1, Number(pkg.weightKg.toFixed(2))),
+            insurance: 0,
+            declaredValue: 0,
+            weightUnit: "KG",
+            lengthUnit: "CM",
+            dimensions: {
+              length: Math.max(5, Math.round(pkg.lengthCm)),
+              width: Math.max(5, Math.round(pkg.widthCm)),
+              height: Math.max(1, Math.round(pkg.heightCm)),
             },
-          ],
-          shipment: { carrier, type: 1 },
-          settings: { currency: "MXN" },
-        }),
-      });
+          },
+        ],
+        shipment: { carrier: "estafeta", type: 1 },
+        settings: { currency: "MXN" },
+      }),
+    });
 
-      if (!res.ok) return [];
-      const json = (await res.json()) as {
-        data?: Array<{
-          carrier?: string;
-          service?: string;
-          serviceDescription?: string;
-          deliveryEstimate?: string;
-          totalPrice?: number;
-        }>;
-      };
-
-      return (json.data ?? []).slice(0, 2).map(
-        (r): EnviaRateOption => ({
-          carrier: r.carrier || carrier,
-          carrierLabel: (r.carrier || carrier).toUpperCase(),
-          service: r.service || "ground",
-          serviceDescription: r.serviceDescription || "Envío estándar",
-          deliveryEstimate: r.deliveryEstimate || "2–4 días hábiles",
-          totalPriceMxn: Math.ceil(Number(r.totalPrice ?? 149)),
-          currency: "MXN",
-          mode: "live",
-        })
-      );
-    } catch {
-      return [];
+    if (!res.ok) {
+      return buildFallbackRates(cleanZip, normalizedState, pkg.weightKg);
     }
-  });
 
-  const results = (await Promise.all(requests)).flat();
-  if (results.length === 0) {
-    return buildFallbackRates(destination.postalCode, pkg.weightKg);
+    const json = (await res.json()) as {
+      data?: Array<{
+        service?: string;
+        totalPrice?: number;
+      }>;
+    };
+
+    const rawList = json.data ?? [];
+    if (rawList.length === 0) {
+      return buildFallbackRates(cleanZip, normalizedState, pkg.weightKg);
+    }
+
+    const groundRow =
+      rawList.find((r) => (r.service ?? "").toLowerCase().includes("ground")) ??
+      rawList[0];
+    const expressRow =
+      rawList.find((r) => (r.service ?? "").toLowerCase().includes("express")) ??
+      rawList[rawList.length - 1];
+
+    const estafetaGroundMxn = Math.ceil(Number(groundRow?.totalPrice ?? 149));
+    const estafetaExpressMxn = Math.max(
+      estafetaGroundMxn + 20,
+      Math.ceil(Number(expressRow?.totalPrice ?? estafetaGroundMxn + 35))
+    );
+
+    return buildWhiteLabelRates({
+      postalCode: cleanZip,
+      stateCode: normalizedState,
+      estafetaGroundMxn,
+      estafetaExpressMxn,
+      mode: "live",
+    });
+  } catch {
+    return buildFallbackRates(cleanZip, normalizedState, pkg.weightKg);
   }
-
-  return results.sort((a, b) => a.totalPriceMxn - b.totalPriceMxn).slice(0, 4);
 }
 
 export async function generateEnviaLabel(params: {
