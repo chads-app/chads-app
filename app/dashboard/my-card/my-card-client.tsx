@@ -203,6 +203,7 @@ export function MyCardClient({
   const [claimPinInput, setClaimPinInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [showActivityModal, setShowActivityModal] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -365,35 +366,63 @@ export function MyCardClient({
       headerMeta={card ? `Serial ${card.tagCode}` : "Tarjeta oficial Chads"}
       headerStatus={card ? (isActive ? "Activa" : "Pausada") : "Sin vincular"}
     >
-      <div className="space-y-4">
-        {/* Row 1: Clean Eyebrow + H1 + 2 Right Buttons */}
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">
-              Mis Tarjetas ·{" "}
-              {card ? `Chip oficial ${card.tagCode}` : "Activación oficial"}
-            </p>
-            <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
+      <div className="space-y-3">
+        {/* Single Compact Header Bar — Everything fits in 1 fold */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-[22px] font-black tracking-[-0.025em] text-[#111111]">
               Mis Tarjetas
             </h1>
+            {card ? (
+              <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3 py-1 text-[11.5px] text-slate-500">
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#111111]">
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      isActive ? "bg-emerald-500" : "bg-amber-500"
+                    }`}
+                  />
+                  {isActive ? "Activa" : "Pausada"}
+                </span>
+                <span className="text-slate-300">·</span>
+                <span className="font-mono font-bold text-[#111111]">
+                  {card.tagCode}
+                </span>
+                <span className="text-slate-300">·</span>
+                <span>
+                  <strong className="font-bold text-[#111111]">
+                    {card.tapsCount}
+                  </strong>{" "}
+                  escaneos
+                </span>
+              </span>
+            ) : null}
           </div>
 
           {card ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowActivityModal(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] transition-colors hover:border-slate-300 hover:bg-slate-50"
+              >
+                <Activity className="h-3.5 w-3.5 text-[#FF5500]" />
+                Actividad ({tapsLast7d})
+              </button>
+
               <button
                 type="button"
                 onClick={() => setShowQrModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-[#111111] shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] transition-colors hover:border-slate-300 hover:bg-slate-50"
               >
                 <QrCode className="h-3.5 w-3.5 text-slate-500" />
-                QR respaldo
+                QR
               </button>
 
               <a
                 href={profileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_6px_16px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
               >
                 Ver destino
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -402,65 +431,13 @@ export function MyCardClient({
           ) : (
             <Link
               href="/store"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF5500] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_6px_16px_-6px_rgba(255,85,0,0.65)] transition-colors hover:bg-[#C2410C]"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               Pedir tarjeta Chads
             </Link>
           )}
         </div>
-
-        {card ? (
-          <section className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-            <div className="rounded-2xl border border-[#FF5500] bg-white px-4 py-3.5 ring-1 ring-[#FF5500]/15">
-              <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#FF5500]">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    isActive ? "bg-emerald-500" : "bg-amber-500"
-                  }`}
-                />
-                Estado del chip
-              </p>
-              <p className="mt-1.5 text-[20px] font-bold leading-none text-[#111111]">
-                {isActive ? "Activa" : "Pausada"}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
-              <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                Serial oficial
-              </p>
-              <p className="mt-1.5 truncate font-mono text-[16px] font-bold leading-none text-[#111111]">
-                {card.tagCode}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
-              <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
-                <span className="h-2 w-2 rounded-full bg-sky-500" />
-                Escaneos totales
-              </p>
-              <p className="mt-1.5 text-[24px] font-bold leading-none text-[#111111]">
-                {card.tapsCount.toLocaleString("es-MX")}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowQrModal(true)}
-              className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 text-left transition-colors hover:border-slate-300"
-            >
-              <p className="flex items-center gap-1.5 text-[12px] font-medium text-slate-500">
-                <QrCode className="h-3.5 w-3.5 text-slate-400" />
-                QR de respaldo
-              </p>
-              <p className="mt-1.5 text-[15px] font-bold text-[#111111]">
-                Ver código →
-              </p>
-            </button>
-          </section>
-        ) : null}
 
         {!card ? (
           <div className="mx-auto max-w-xl rounded-2xl border border-slate-200/80 bg-white p-7 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
@@ -540,280 +517,224 @@ export function MyCardClient({
             </form>
           </div>
         ) : (
-          <>
-            {/* Activity KPIs Strip */}
-            <section className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-polaris-border bg-white p-4 shadow-polaris">
-                <p className="text-xs font-medium text-polaris-muted">
-                  Escaneos totales
-                </p>
-                <p className="mt-1 text-2xl font-semibold text-polaris-ink">
-                  {card.tapsCount}
-                </p>
-                <p className="mt-0.5 text-[11px] text-polaris-subtle">
-                  Lecturas acumuladas en tu chip
-                </p>
-              </div>
-              <div className="rounded-xl border border-polaris-border bg-white p-4 shadow-polaris">
-                <p className="text-xs font-medium text-polaris-muted">
-                  Últimos 7 días
-                </p>
-                <p className="mt-1 text-2xl font-semibold text-polaris-ink">
-                  {tapsLast7d}
-                </p>
-                <p className="mt-0.5 text-[11px] text-polaris-subtle">
-                  Interacciones recientes
-                </p>
-              </div>
-              <div className="rounded-xl border border-polaris-border bg-white p-4 shadow-polaris">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-medium text-polaris-muted">Hoy</p>
-                  <span
-                    className={
-                      isActive
-                        ? "inline-flex items-center gap-1 rounded-full bg-polaris-successBg px-2 py-0.5 text-[10px] font-semibold text-polaris-successInk"
-                        : "inline-flex items-center gap-1 rounded-full bg-polaris-canvas px-2 py-0.5 text-[10px] font-semibold text-polaris-muted"
-                    }
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        isActive ? "bg-emerald-500" : "bg-zinc-400"
-                      }`}
-                    />
-                    {isActive ? "Chip activo" : "Pausado"}
+          <div className="grid items-stretch gap-4 lg:grid-cols-12">
+            {/* LEFT: Physical Preview + Compact 3-Metric Strip */}
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] lg:col-span-5">
+              <div data-tour="solo-card-visual">
+                <div className="mb-3.5 flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#111111]">
+                    Vista previa física
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">
+                    <ShieldCheck className="h-3 w-3" />
+                    Oficial · {card.tagCode}
                   </span>
                 </div>
-                <p className="mt-1 text-2xl font-semibold text-polaris-ink">
-                  {tapsToday}
-                </p>
-                <p className="mt-0.5 text-[11px] text-polaris-subtle">
-                  Toques registrados hoy
-                </p>
-              </div>
-            </section>
 
-            <div className="grid gap-6 lg:grid-cols-12">
-              {/* Visual CHADS NFC Hardware Preview */}
-              <div className="space-y-4 lg:col-span-5">
-                <div
-                  data-tour="solo-card-visual"
-                  className="rounded-xl border border-polaris-border bg-white p-5 shadow-polaris"
-                >
-                  <div className="mb-4 flex items-center justify-between">
-                    <span className="text-xs font-semibold text-polaris-ink">
-                      Vista previa física
-                    </span>
-                    <span className="rounded-full bg-polaris-canvas px-2.5 py-0.5 font-mono text-[11px] text-polaris-muted">
-                      {card.tagCode}
-                    </span>
-                  </div>
+                {deviceType === "card" ? (
+                  <div
+                    className={`relative overflow-hidden rounded-2xl border p-5 shadow-lg transition-all ${finish.surfaceClass}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <ChadsLogo
+                        variant="lockup"
+                        size="sm"
+                        tone={
+                          cardFinish === "frost_white"
+                            ? "light"
+                            : cardFinish === "chads_orange"
+                              ? "orange"
+                              : "dark"
+                        }
+                      />
+                      <Nfc
+                        className={`h-5 w-5 ${
+                          cardFinish === "frost_white"
+                            ? "text-polaris-muted"
+                            : "text-white/75"
+                        }`}
+                      />
+                    </div>
 
-                  {deviceType === "card" ? (
+                    <div className="mt-8">
+                      <p className="text-base font-semibold tracking-tight">
+                        {labelName || org.name}
+                      </p>
+                      <p className={`mt-0.5 font-mono text-xs ${finish.subtextClass}`}>
+                        {card.tagCode}
+                      </p>
+                    </div>
+
                     <div
-                      className={`relative overflow-hidden rounded-2xl border p-6 shadow-lg transition-all ${finish.surfaceClass}`}
+                      className={`mt-5 flex items-center justify-between border-t pt-3.5 text-xs ${finish.dividerClass}`}
                     >
-                      <div className="flex items-center justify-between">
-                        <ChadsLogo
-                          variant="lockup"
-                          size="sm"
-                          tone={
-                            cardFinish === "frost_white"
-                              ? "light"
-                              : cardFinish === "chads_orange"
-                                ? "orange"
-                                : "dark"
-                          }
-                        />
-                        <Nfc
-                          className={`h-6 w-6 ${
-                            cardFinish === "frost_white"
-                              ? "text-polaris-muted"
-                              : "text-white/75"
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            isActive ? "bg-emerald-400" : "bg-zinc-400"
                           }`}
                         />
-                      </div>
-
-                      <div className="mt-10">
-                        <p className="text-base font-semibold tracking-tight">
-                          {labelName || org.name}
-                        </p>
-                        <p className={`mt-0.5 font-mono text-xs ${finish.subtextClass}`}>
-                          {card.tagCode}
-                        </p>
-                      </div>
-
-                      <div
-                        className={`mt-6 flex items-center justify-between border-t pt-4 text-xs ${finish.dividerClass}`}
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <span
-                            className={`h-2 w-2 rounded-full ${
-                              isActive ? "bg-emerald-400" : "bg-zinc-400"
-                            }`}
-                          />
-                          {isActive ? "Activa" : "Pausada"}
-                        </span>
-                        <span className={`font-mono ${finish.subtextClass}`}>
-                          {card.tapsCount} escaneos
-                        </span>
-                      </div>
-                    </div>
-                  ) : deviceType === "keychain" ? (
-                    <div className="flex flex-col items-center py-4">
-                      {/* Metallic Keyring */}
-                      <div className="h-9 w-9 rounded-full border-4 border-zinc-400 bg-transparent shadow-inner" />
-                      <div className="-mt-1.5 h-3.5 w-2.5 rounded-sm bg-zinc-400" />
-                      {/* Circular Keyfob */}
-                      <div
-                        className={`-mt-1 flex h-44 w-44 flex-col items-center justify-center rounded-full border-2 p-4 text-center shadow-xl transition-all ${finish.surfaceClass}`}
-                      >
-                        <ChadsLogo
-                          variant="mark"
-                          size="md"
-                          tone={
-                            cardFinish === "frost_white"
-                              ? "light"
-                              : cardFinish === "chads_orange"
-                                ? "orange"
-                                : "dark"
-                          }
-                        />
-                        <p className="mt-2.5 line-clamp-1 text-xs font-semibold">
-                          {labelName || org.name}
-                        </p>
-                        <p className={`mt-0.5 font-mono text-[10px] ${finish.subtextClass}`}>
-                          {card.tagCode}
-                        </p>
-                        <span className="mt-2 inline-flex items-center gap-1 text-[10px]">
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              isActive ? "bg-emerald-400" : "bg-zinc-400"
-                            }`}
-                          />
-                          {isActive ? "Llavero activo" : "Pausado"}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center py-6">
-                      {/* Round NFC Phone Sticker */}
-                      <div
-                        className={`flex h-40 w-40 flex-col items-center justify-center rounded-full border-2 border-dashed p-4 text-center shadow-lg transition-all ${finish.surfaceClass}`}
-                      >
-                        <ChadsLogo
-                          variant="mark"
-                          size="md"
-                          tone={
-                            cardFinish === "frost_white"
-                              ? "light"
-                              : cardFinish === "chads_orange"
-                                ? "orange"
-                                : "dark"
-                          }
-                        />
-                        <p className="mt-2 line-clamp-1 text-xs font-semibold">
-                          {labelName || org.name}
-                        </p>
-                        <p className={`mt-0.5 text-[10px] ${finish.subtextClass}`}>
-                          Sticker NFC
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Quick Finish Selector */}
-                  <div className="mt-4 flex items-center justify-between border-t border-polaris-border pt-3">
-                    <span className="text-[11px] font-medium text-polaris-muted">
-                      Acabado físico
-                    </span>
-                    <div className="flex items-center gap-2">
-                      {(Object.keys(FINISH_STYLES) as NfcCardFinish[]).map(
-                        (fKey) => (
-                          <button
-                            key={fKey}
-                            type="button"
-                            onClick={() => setCardFinish(fKey)}
-                            title={FINISH_STYLES[fKey].label}
-                            className={`h-6 w-6 rounded-full border transition-transform ${
-                              cardFinish === fKey
-                                ? "scale-110 ring-2 ring-chads-accent ring-offset-2"
-                                : "border-polaris-borderStrong opacity-80 hover:opacity-100"
-                            }`}
-                            style={{
-                              backgroundColor: FINISH_STYLES[fKey].swatch,
-                            }}
-                          />
-                        )
-                      )}
+                        {isActive ? "Activa" : "Pausada"}
+                      </span>
+                      <span className={`font-mono ${finish.subtextClass}`}>
+                        {card.tapsCount} escaneos
+                      </span>
                     </div>
                   </div>
-                </div>
-
-                {/* Official Protected Chip Status Box (no raw /t/ URL exposed) */}
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
-                      <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                      Chip oficial Chads protegido
-                    </p>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-bold text-[#111111]">
-                      {card.tagCode}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                    Tu chip viene pre-grabado y protegido de fábrica por Chads.
-                    Cualquier cambio de destino que guardes aquí se refleja al
-                    instante al acercar tu tarjeta.
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <a
-                      href={profileUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#111111] hover:border-slate-300 hover:bg-slate-50"
+                ) : deviceType === "keychain" ? (
+                  <div className="flex flex-col items-center py-2">
+                    <div className="h-8 w-8 rounded-full border-4 border-zinc-400 bg-transparent shadow-inner" />
+                    <div className="-mt-1.5 h-3 w-2.5 rounded-sm bg-zinc-400" />
+                    <div
+                      className={`-mt-1 flex h-40 w-40 flex-col items-center justify-center rounded-full border-2 p-4 text-center shadow-xl transition-all ${finish.surfaceClass}`}
                     >
-                      Ver perfil destino
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
+                      <ChadsLogo
+                        variant="mark"
+                        size="md"
+                        tone={
+                          cardFinish === "frost_white"
+                            ? "light"
+                            : cardFinish === "chads_orange"
+                              ? "orange"
+                              : "dark"
+                        }
+                      />
+                      <p className="mt-2 line-clamp-1 text-xs font-semibold">
+                        {labelName || org.name}
+                      </p>
+                      <p className={`mt-0.5 font-mono text-[10px] ${finish.subtextClass}`}>
+                        {card.tagCode}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center py-3">
+                    <div
+                      className={`flex h-36 w-36 flex-col items-center justify-center rounded-full border-2 border-dashed p-4 text-center shadow-lg transition-all ${finish.surfaceClass}`}
+                    >
+                      <ChadsLogo
+                        variant="mark"
+                        size="md"
+                        tone={
+                          cardFinish === "frost_white"
+                            ? "light"
+                            : cardFinish === "chads_orange"
+                              ? "orange"
+                              : "dark"
+                        }
+                      />
+                      <p className="mt-2 line-clamp-1 text-xs font-semibold">
+                        {labelName || org.name}
+                      </p>
+                      <p className={`mt-0.5 text-[10px] ${finish.subtextClass}`}>
+                        Sticker NFC
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Quick Finish Selector */}
+                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    Acabado físico
+                  </span>
+                  <div className="flex items-center gap-2">
+                    {(Object.keys(FINISH_STYLES) as NfcCardFinish[]).map(
+                      (fKey) => (
+                        <button
+                          key={fKey}
+                          type="button"
+                          onClick={() => setCardFinish(fKey)}
+                          title={FINISH_STYLES[fKey].label}
+                          className={`h-6 w-6 rounded-full border transition-transform ${
+                            cardFinish === fKey
+                              ? "scale-110 ring-2 ring-[#FF5500] ring-offset-2"
+                              : "border-slate-300 opacity-80 hover:opacity-100"
+                          }`}
+                          style={{
+                            backgroundColor: FINISH_STYLES[fKey].swatch,
+                          }}
+                        />
+                      )
+                    )}
                   </div>
                 </div>
               </div>
 
-              {/* Configuration Form */}
-              <form
-                onSubmit={handleSaveCard}
-                className="rounded-xl border border-polaris-border bg-white p-5 shadow-polaris lg:col-span-7"
-              >
-                <h2 className="mb-4 text-sm font-semibold text-polaris-ink">
+              {/* Compact 3-Metric Strip + Ver actividad popup trigger */}
+              <div className="mt-4 rounded-xl border border-slate-100 bg-[#F8FAFC] p-3">
+                <div className="grid grid-cols-3 divide-x divide-slate-200 text-center">
+                  <div>
+                    <p className="text-[10.5px] font-medium text-slate-400">
+                      Totales
+                    </p>
+                    <p className="mt-0.5 text-base font-black text-[#111111]">
+                      {card.tapsCount}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10.5px] font-medium text-slate-400">
+                      7 días
+                    </p>
+                    <p className="mt-0.5 text-base font-black text-[#111111]">
+                      {tapsLast7d}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10.5px] font-medium text-slate-400">
+                      Hoy
+                    </p>
+                    <p className="mt-0.5 text-base font-black text-[#FF5500]">
+                      {tapsToday}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowActivityModal(true)}
+                  className="mt-2.5 w-full rounded-lg border border-slate-200 bg-white py-1.5 text-[11px] font-bold text-[#111111] transition-colors hover:border-[#FF5500] hover:text-[#FF5500]"
+                >
+                  Ver gráfica y lecturas recientes →
+                </button>
+              </div>
+            </div>
+
+            {/* RIGHT: Compact Configuration Form */}
+            <form
+              onSubmit={handleSaveCard}
+              className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] lg:col-span-7"
+            >
+              <div>
+                <h2 className="mb-3 text-sm font-black text-[#111111]">
                   Configuración de tu dispositivo
                 </h2>
 
                 {message ? (
-                  <div className="mb-4 rounded-lg border border-emerald-200 bg-polaris-successBg px-3 py-2 text-xs font-medium text-polaris-successInk">
+                  <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800">
                     {message}
                   </div>
                 ) : null}
                 {error ? (
-                  <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                  <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
                     {error}
                   </div>
                 ) : null}
 
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-polaris-ink">
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
                         Nombre impreso / etiqueta
                       </label>
                       <input
                         type="text"
                         value={labelName}
                         onChange={(e) => setLabelName(e.target.value)}
-                        className="w-full rounded-lg border border-polaris-borderStrong px-3 py-2 text-sm text-polaris-ink focus:border-chads-accent focus:outline-none"
+                        className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 text-xs font-medium text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-polaris-ink">
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
                         Formato físico
                       </label>
                       <div className="grid grid-cols-3 gap-1.5">
@@ -830,8 +751,8 @@ export function MyCardClient({
                             onClick={() => setDeviceType(item.id)}
                             className={
                               deviceType === item.id
-                                ? "rounded-lg border-2 border-chads-accent bg-polaris-canvas px-2 py-2 text-xs font-semibold text-polaris-ink"
-                                : "rounded-lg border border-polaris-border bg-white px-2 py-2 text-xs text-polaris-muted hover:bg-polaris-canvas"
+                                ? "rounded-xl border-2 border-[#FF5500] bg-[#FFF5F0] px-2 py-2 text-xs font-bold text-[#111111]"
+                                : "rounded-xl border border-slate-200 bg-white px-2 py-2 text-xs text-slate-500 hover:bg-slate-50"
                             }
                           >
                             {item.label}
@@ -843,7 +764,7 @@ export function MyCardClient({
 
                   {/* CHADS Direct Mode Presets */}
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-polaris-ink">
+                    <label className="mb-1.5 block text-[11px] font-bold text-slate-500">
                       Modo de escaneo (qué pasa al acercar el celular)
                     </label>
                     <div className="grid gap-2 sm:grid-cols-2">
@@ -852,15 +773,15 @@ export function MyCardClient({
                         onClick={() => setTargetMode("profile")}
                         className={
                           targetMode === "profile"
-                            ? "rounded-xl border-2 border-chads-accent bg-polaris-canvas px-3.5 py-3 text-left"
-                            : "rounded-xl border border-polaris-border bg-white px-3.5 py-3 text-left hover:bg-polaris-canvas"
+                            ? "rounded-xl border-2 border-[#FF5500] bg-[#FFF5F0]/60 px-3 py-2.5 text-left"
+                            : "rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left hover:bg-slate-50"
                         }
                       >
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-polaris-ink">
-                          <Smartphone className="h-3.5 w-3.5 text-chads-accent" />
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
+                          <Smartphone className="h-3.5 w-3.5 text-[#FF5500]" />
                           Mi Perfil Digital Chads
                         </div>
-                        <p className="mt-0.5 font-mono text-[11px] text-polaris-muted">
+                        <p className="mt-0.5 font-mono text-[10.5px] text-slate-500">
                           /u/{profileHandle} (captura leads)
                         </p>
                       </button>
@@ -870,15 +791,15 @@ export function MyCardClient({
                         onClick={() => setTargetMode("vcard")}
                         className={
                           targetMode === "vcard"
-                            ? "rounded-xl border-2 border-chads-accent bg-polaris-canvas px-3.5 py-3 text-left"
-                            : "rounded-xl border border-polaris-border bg-white px-3.5 py-3 text-left hover:bg-polaris-canvas"
+                            ? "rounded-xl border-2 border-[#FF5500] bg-[#FFF5F0]/60 px-3 py-2.5 text-left"
+                            : "rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left hover:bg-slate-50"
                         }
                       >
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-polaris-ink">
-                          <UserPlus className="h-3.5 w-3.5 text-chads-accent" />
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
+                          <UserPlus className="h-3.5 w-3.5 text-[#FF5500]" />
                           Contacto directo (.vcf)
                         </div>
-                        <p className="mt-0.5 text-[11px] text-polaris-muted">
+                        <p className="mt-0.5 text-[10.5px] text-slate-500">
                           Descarga tu contacto en 1 toque
                         </p>
                       </button>
@@ -893,15 +814,15 @@ export function MyCardClient({
                         }}
                         className={
                           targetMode === "whatsapp"
-                            ? "rounded-xl border-2 border-chads-accent bg-polaris-canvas px-3.5 py-3 text-left"
-                            : "rounded-xl border border-polaris-border bg-white px-3.5 py-3 text-left hover:bg-polaris-canvas"
+                            ? "rounded-xl border-2 border-[#FF5500] bg-[#FFF5F0]/60 px-3 py-2.5 text-left"
+                            : "rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left hover:bg-slate-50"
                         }
                       >
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-polaris-ink">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
                           <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
                           WhatsApp Directo
                         </div>
-                        <p className="mt-0.5 text-[11px] text-polaris-muted">
+                        <p className="mt-0.5 text-[10.5px] text-slate-500">
                           Abre chat inmediato contigo
                         </p>
                       </button>
@@ -911,15 +832,15 @@ export function MyCardClient({
                         onClick={() => setTargetMode("custom")}
                         className={
                           targetMode === "custom"
-                            ? "rounded-xl border-2 border-chads-accent bg-polaris-canvas px-3.5 py-3 text-left"
-                            : "rounded-xl border border-polaris-border bg-white px-3.5 py-3 text-left hover:bg-polaris-canvas"
+                            ? "rounded-xl border-2 border-[#FF5500] bg-[#FFF5F0]/60 px-3 py-2.5 text-left"
+                            : "rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left hover:bg-slate-50"
                         }
                       >
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-polaris-ink">
-                          <Link2 className="h-3.5 w-3.5 text-polaris-muted" />
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#111111]">
+                          <Link2 className="h-3.5 w-3.5 text-slate-400" />
                           Enlace personalizado
                         </div>
-                        <p className="mt-0.5 text-[11px] text-polaris-muted">
+                        <p className="mt-0.5 text-[10.5px] text-slate-500">
                           Instagram, Calendly, Catálogo…
                         </p>
                       </button>
@@ -928,7 +849,7 @@ export function MyCardClient({
 
                   {targetMode === "whatsapp" ? (
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-polaris-ink">
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
                         Número de WhatsApp (con código de país)
                       </label>
                       <input
@@ -937,14 +858,14 @@ export function MyCardClient({
                         value={whatsappNumber}
                         onChange={(e) => setWhatsappNumber(e.target.value)}
                         placeholder="+52 55 1234 5678"
-                        className="w-full rounded-lg border border-polaris-borderStrong px-3 py-2 font-mono text-xs text-polaris-ink focus:border-chads-accent focus:outline-none"
+                        className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
                       />
                     </div>
                   ) : null}
 
                   {targetMode === "custom" ? (
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-polaris-ink">
+                      <label className="mb-1 block text-[11px] font-bold text-slate-500">
                         URL destino personalizada
                       </label>
                       <input
@@ -953,65 +874,83 @@ export function MyCardClient({
                         value={customUrl}
                         onChange={(e) => setCustomUrl(e.target.value)}
                         placeholder="https://instagram.com/tu-marca"
-                        className="w-full rounded-lg border border-polaris-borderStrong px-3 py-2 font-mono text-xs text-polaris-ink focus:border-chads-accent focus:outline-none"
+                        className="w-full rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 py-2 font-mono text-xs text-[#111111] focus:border-[#FF5500] focus:bg-white focus:outline-none"
                       />
                     </div>
                   ) : null}
 
-                  <label className="flex cursor-pointer items-center justify-between rounded-lg border border-polaris-border bg-polaris-canvas px-3.5 py-2.5 text-xs">
+                  <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3.5 py-2.5 text-xs">
                     <div>
-                      <p className="font-medium text-polaris-ink">
+                      <p className="font-bold text-[#111111]">
                         Dispositivo activo (acepta lecturas NFC)
                       </p>
-                      <p className="text-[11px] text-polaris-muted">
-                        Si pierdes tu tarjeta o llavero, apágalo aquí al
-                        instante.
+                      <p className="text-[11px] text-slate-500">
+                        Si pierdes tu tarjeta, apágala aquí al instante.
                       </p>
                     </div>
                     <input
                       type="checkbox"
                       checked={isActive}
                       onChange={(e) => setIsActive(e.target.checked)}
-                      className="h-4 w-4 accent-chads-accent"
+                      className="h-4 w-4 accent-[#FF5500]"
                     />
                   </label>
-
-                  <div className="flex items-center justify-between pt-2">
-                    <Link
-                      href="/dashboard/crm"
-                      className="text-xs font-medium text-chads-accent hover:underline"
-                    >
-                      Ir a mi Mini CRM →
-                    </Link>
-                    <button
-                      type="submit"
-                      disabled={saving}
-                      className="inline-flex items-center gap-2 rounded-lg bg-chads-accent px-4 py-2 text-xs font-semibold text-white hover:bg-chads-accentHover disabled:opacity-60"
-                    >
-                      <Save className="h-4 w-4" />
-                      {saving ? "Guardando..." : "Guardar configuración"}
-                    </button>
-                  </div>
                 </div>
-              </form>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                <Link
+                  href="/dashboard/crm"
+                  className="text-xs font-bold text-[#FF5500] hover:underline"
+                >
+                  Ir a Contactos →
+                </Link>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#FF5500] px-4 py-2 text-xs font-bold text-white shadow-[0_6px_16px_-6px_rgba(255,85,0,0.65)] hover:bg-[#C2410C] disabled:opacity-60"
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  {saving ? "Guardando..." : "Guardar configuración"}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+
+      {/* Activity & Recent Taps Popup Modal */}
+      {showActivityModal && card ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+          onClick={() => setShowActivityModal(false)}
+        >
+          <div
+            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="text-sm font-black text-[#111111]">
+                  Actividad de tu tarjeta ({card.tagCode})
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  Escaneos últimos 7 días y lecturas recientes en tiempo real.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowActivityModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
-            {/* 7-Day Activity Chart & Recent Taps History */}
-            <div className="grid gap-6 lg:grid-cols-12">
-              <section className="rounded-xl border border-polaris-border bg-white p-5 shadow-polaris lg:col-span-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 className="text-sm font-semibold text-polaris-ink">
-                      Actividad últimos 7 días
-                    </h2>
-                    <p className="text-[11px] text-polaris-muted">
-                      Escaneos diarios de tu dispositivo NFC
-                    </p>
-                  </div>
-                  <Activity className="h-4 w-4 text-chads-accent" />
-                </div>
-
-                <div className="mt-6 flex h-36 items-end gap-2">
+            <div className="space-y-5">
+              {/* 7-Day Bar Chart */}
+              <div>
+                <div className="flex h-32 items-end gap-2">
                   {dailyBuckets.map((bucket) => {
                     const heightPct = Math.max(
                       8,
@@ -1020,95 +959,97 @@ export function MyCardClient({
                     return (
                       <div
                         key={bucket.dateKey}
-                        className="flex flex-1 flex-col items-center gap-1.5"
+                        className="flex flex-1 flex-col items-center gap-1"
                       >
-                        <span className="font-mono text-[10px] font-medium text-polaris-muted">
+                        <span className="font-mono text-[10px] font-bold text-slate-500">
                           {bucket.count > 0 ? bucket.count : ""}
                         </span>
-                        <div className="flex h-24 w-full items-end rounded-md bg-polaris-canvas p-1">
+                        <div className="flex h-20 w-full items-end rounded-md bg-slate-100 p-1">
                           <div
                             className="w-full rounded-sm transition-all"
                             style={{
                               height: `${bucket.count === 0 ? 6 : heightPct}%`,
                               backgroundColor:
-                                bucket.count > 0 ? "#FF5500" : "#E2E8F0",
+                                bucket.count > 0 ? "#FF5500" : "#CBD5E1",
                             }}
                           />
                         </div>
-                        <span className="text-[10px] font-medium text-polaris-muted">
+                        <span className="text-[10px] font-medium text-slate-500">
                           {bucket.label}
                         </span>
                       </div>
                     );
                   })}
                 </div>
-              </section>
+              </div>
 
-              <section className="rounded-xl border border-polaris-border bg-white shadow-polaris lg:col-span-7">
-                <div className="flex items-center justify-between border-b border-polaris-border px-5 py-3.5">
-                  <div>
-                    <h2 className="text-sm font-semibold text-polaris-ink">
-                      Lecturas recientes de tu chip
-                    </h2>
-                    <p className="text-[11px] text-polaris-muted">
-                      Últimos 15 escaneos registrados en tiempo real
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-polaris-canvas px-2.5 py-0.5 font-mono text-[11px] text-polaris-muted">
+              {/* Recent Taps List */}
+              <div className="border-t border-slate-100 pt-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-bold text-[#111111]">
+                    Lecturas recientes
+                  </p>
+                  <span className="font-mono text-[11px] text-slate-400">
                     {recentTaps.length} eventos
                   </span>
                 </div>
 
                 {recentTaps.length === 0 ? (
-                  <div className="px-5 py-10 text-center text-xs text-polaris-muted">
-                    Aún no hay lecturas registradas. Prueba acercar tu celular o
-                    hacer clic en &ldquo;Probar toque&rdquo;.
-                  </div>
+                  <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-xs text-slate-400">
+                    Aún no hay lecturas registradas. Acerca tu celular a la
+                    tarjeta para ver el primer evento.
+                  </p>
                 ) : (
-                  <div className="divide-y divide-polaris-border">
+                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-100">
                     {recentTaps.map((tap) => (
                       <div
                         key={tap.id}
-                        className="flex items-center justify-between px-5 py-2.5 text-xs hover:bg-polaris-surfaceHover"
+                        className="flex items-center justify-between px-3.5 py-2.5 text-xs"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-polaris-canvas text-polaris-ink">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-[#111111]">
                             <Smartphone className="h-3.5 w-3.5" />
                           </span>
                           <div>
-                            <p className="font-medium text-polaris-ink">
+                            <p className="font-bold text-[#111111]">
                               {formatOsLabel(tap.deviceOs)}
                             </p>
-                            <p className="text-[11px] text-polaris-muted">
+                            <p className="text-[11px] text-slate-400">
                               {formatTapTime(tap.createdAt)}
                             </p>
                           </div>
                         </div>
 
                         {tap.isVerified ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-polaris-successBg px-2.5 py-0.5 text-[11px] font-medium text-polaris-successInk">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                             <ShieldCheck className="h-3 w-3" />
-                            Chip verificado
+                            Verificado
                           </span>
                         ) : (
-                          <span className="rounded-full bg-polaris-canvas px-2.5 py-0.5 text-[11px] text-polaris-muted">
-                            Escaneo NFC / QR
+                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] text-slate-500">
+                            Escaneo NFC
                           </span>
                         )}
                       </div>
                     ))}
                   </div>
                 )}
-              </section>
+              </div>
             </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Backup QR Modal (encodes public profile URL, never raw chip /t/ URL) */}
       {showQrModal && card ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl border border-polaris-border bg-white p-5 shadow-2xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+          onClick={() => setShowQrModal(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-polaris-border bg-white p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="mb-4 flex items-center justify-between border-b border-polaris-border pb-3">
               <div>
                 <h2 className="text-sm font-semibold text-polaris-ink">
