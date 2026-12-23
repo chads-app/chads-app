@@ -54,7 +54,7 @@ export type PolarisNavKey =
 const DEFAULT_HEADER_TITLES: Record<PolarisNavKey, string> = {
   assistant: "Agente Chads",
   profile: "Mi Perfil",
-  "my-card": "Tarjetas NFC",
+  "my-card": "Mis Tarjetas",
   crm: "Contactos",
   team: "Equipo",
   overview: "Resumen Omni",
@@ -305,7 +305,7 @@ export function PolarisShell({
               {
                 key: "my-card",
                 href: "/dashboard/my-card",
-                label: "Tarjetas NFC",
+                label: "Mis Tarjetas",
                 Icon: CreditCard,
                 locked: !canSolo,
               },

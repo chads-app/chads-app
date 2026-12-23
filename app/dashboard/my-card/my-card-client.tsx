@@ -361,7 +361,7 @@ export function MyCardClient({
       planTier={org.planTier}
       userEmail={userEmail}
       mode={mode}
-      headerTitle="Tarjetas NFC"
+      headerTitle="Mis Tarjetas"
       headerMeta={card ? `Serial ${card.tagCode}` : "Tarjeta oficial Chads"}
       headerStatus={card ? (isActive ? "Activa" : "Pausada") : "Sin vincular"}
     >
@@ -370,11 +370,11 @@ export function MyCardClient({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-slate-400">
-              Tarjetas NFC ·{" "}
+              Mis Tarjetas ·{" "}
               {card ? `Chip oficial ${card.tagCode}` : "Activación oficial"}
             </p>
             <h1 className="mt-0.5 text-[26px] font-black tracking-[-0.025em] text-[#111111]">
-              Tarjetas NFC
+              Mis Tarjetas
             </h1>
           </div>
 
